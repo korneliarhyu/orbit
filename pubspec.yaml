@@ -20,6 +20,8 @@ dependencies:
   firebase_auth: ^7.0.0
   cloud_firestore: ^7.1.0
   cloud_functions: ^7.0.0
+  firebase_app_check: ^0.5.2
+
   # Local Storage
   shared_preferences: ^2.5.6
 

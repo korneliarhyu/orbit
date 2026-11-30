@@ -4,3 +4,11 @@ export { replyAsNpc } from "./reply_as_npc";
 
 // Relationship Management
 export { endMatch } from "./end_match";
+
+// Background AI Processing | // Debug Recover NPC Replies
+export {
+  enqueueNpcReply,
+  processNpcReplyTask,
+  recoverNpcReplies,
+  debugRecoverNpcReplies,
+} from "./reply_worker";

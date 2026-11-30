@@ -10,6 +10,7 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import OpenAI from "openai";
 import { reserveAiRequest, releaseAiRequest } from "./ai_quota";
+import { enforceAppCheck } from "./app_check_config";
 
 import { calculateIntimacy, initialIntimacy } from "./intimacy";
 import {
@@ -249,327 +250,342 @@ async function generateNpcReply(
 }
 
 // ------------------------------------------------------------
-// 5. FIREBASE CALLABLE
+// 5. INTERNAL NPC REPLY ENGINE
+// ------------------------------------------------------------
+
+// Internal server function, not a public callable. The caller must derive
+// uid from verified authentication or a trusted server-owned reply job.
+// Keep this function out of index.ts's public Cloud Functions exports.
+export async function processNpcReply(
+  uid: string,
+  npcId: string,
+  messageId: string,
+) {
+  if (getApps().length === 0) initializeApp();
+  const db = getFirestore();
+  const matchRef = db.doc(`players/${uid}/matches/${npcId}`);
+  const messagesRef = matchRef.collection("messages");
+  const triggerRef = messagesRef.doc(messageId);
+  const lockId = randomUUID();
+
+  // Prevent parallel paid AI calls for the same room.
+  const acquired = await db.runTransaction(async (tx) => {
+    const [match, trigger] = await Promise.all([
+      tx.get(matchRef), tx.get(triggerRef),
+    ]);
+
+    if (!match.exists || !trigger.exists) {
+      throw new HttpsError("not-found", "Match or message not found.");
+    }
+    if (trigger.get("sender") !== "player") {
+      throw new HttpsError("permission-denied", "Not a player message.");
+    }
+    if (trigger.get("replyBatchId")) return "done";
+    if (!isActiveRelationship(match.get("relationshipStatus"))) {
+      throw new HttpsError("failed-precondition", "This conversation has ended.");
+    }
+
+    const lock = match.get("replyLock") as
+      | { id?: string; expiresAt?: number }
+      | undefined;
+    if ((lock?.expiresAt ?? 0) > Date.now()) return "busy";
+
+    tx.update(matchRef, {
+      replyLock: { id: lockId, expiresAt: Date.now() + ROOM_LOCK_MS },
+    });
+    return "claimed";
+  });
+
+  if (acquired === "done") return { busy: false, alreadyReplied: true };
+  if (acquired === "busy") return { busy: true };
+
+  let aiReserved = false;
+  try {
+    const [matchSnapshot, playerSnapshot, recentSnapshot] = await Promise.all([
+      matchRef.get(),
+      db.doc(`players/${uid}`).get(),
+      messagesRef.orderBy("createdAt", "desc").limit(HISTORY_LIMIT).get(),
+    ]);
+
+    const npc: Data = matchSnapshot.data() ?? {};
+    const player: Data = playerSnapshot.data() ?? {};
+    const ordered = [...recentSnapshot.docs].reverse();
+    const triggerIndex = ordered.findIndex((doc) => doc.id === messageId);
+    if (triggerIndex < 0) {
+      throw new HttpsError("failed-precondition", "Message outside recent history.");
+    }
+
+    const beforeTrigger = ordered.slice(0, triggerIndex + 1);
+
+    // A player message can arrive while an earlier AI request is in flight.
+    // Only an explicit replyBatchId proves that a message was handled.
+    const pending = beforeTrigger.filter((doc) =>
+      doc.get("sender") === "player" &&
+      !doc.get("replyBatchId")
+    );
+
+    if (pending.length === 0) return { busy: false, alreadyReplied: true };
+    if (pending.length > MAX_BATCH_MESSAGES) {
+      throw new HttpsError("resource-exhausted", "Message batch is too large.");
+    }
+
+    const combinedText = pending
+      .map((doc) => clean(doc.get("text"), 1000))
+      .filter(Boolean)
+      .join("\n");
+    if (!combinedText) {
+      throw new HttpsError("invalid-argument", "Empty message batch.");
+    }
+
+    const playerRequestedEnd = isExplicitEndRequest(combinedText);
+    // Deterministic unmatch does not use the AI quota.
+    if (!playerRequestedEnd) {
+      aiReserved = await reserveAiRequest(db, uid, lockId);
+      if (!aiReserved) return { busy: true };
+    }
+
+    // --------------------------------------------------
+    // MESSAGE DELIVERY & READ RECEIPTS
+    // --------------------------------------------------
+    const updateReceipts = async (markAsRead: boolean) => {
+      await db.runTransaction(async (tx) => {
+        const [currentMatch, ...currentMessages] =
+          await Promise.all([
+            tx.get(matchRef),
+            ...pending.map((doc) => tx.get(doc.ref)),
+          ]);
+
+        // Ensure the current invocation still owns the lock.
+        if (
+          !currentMatch.exists ||
+          currentMatch.get("replyLock")?.id !== lockId
+        ) {
+          throw new HttpsError("aborted", "Reply lock expired.");
+        }
+
+        // Do not process ended conversations.
+        if (
+          !isActiveRelationship(
+            currentMatch.get("relationshipStatus")
+          )
+        ) {
+          throw new HttpsError(
+            "failed-precondition",
+            "This conversation has ended."
+          );
+        }
+
+        for (const doc of currentMessages) {
+          if (
+            !doc.exists ||
+            doc.get("sender") !== "player" ||
+            doc.get("replyBatchId")
+          ) {
+            continue;
+          }
+
+          const updates: Record<string, FieldValue> = {};
+
+          if (!doc.get("deliveredAt")) {
+            updates.deliveredAt = FieldValue.serverTimestamp();
+          }
+
+          if (markAsRead && !doc.get("readAt")) {
+            updates.readAt = FieldValue.serverTimestamp();
+          }
+
+          if (Object.keys(updates).length > 0) {
+            tx.update(doc.ref, updates);
+          }
+        }
+      });
+    };
+
+    // NPC receives the pending messages.
+    await updateReceipts(false);
+
+    // Simulate a short reading delay.
+    await new Promise<void>((resolve) =>
+      setTimeout(resolve, READ_DELAY_MS)
+    );
+
+    // NPC reads the pending messages.
+    await updateReceipts(true);
+
+    const rawScore = (npc.intimacy as { score?: unknown } | undefined)?.score;
+    const score = typeof rawScore === "number"
+      ? Math.max(0, Math.min(100, rawScore))
+      : 0;
+
+    // Explicit unmatch must work even if the OpenAI API is unavailable.
+    const generated: GeneratedReply = playerRequestedEnd
+      ? { bubbles: ["Oke, aku ngerti. Semoga kamu ketemu yang lebih cocok, ya."], signal: "none" }
+      : await generateNpcReply(
+        buildInstructions(npc, player, score),
+        buildHistory(npc, beforeTrigger, pending, combinedText),
+      );
+
+    const normalized = combinedText.toLowerCase().replace(/\s+/g, " ").trim();
+    const priorPlayerTexts = beforeTrigger
+      .filter((doc) => doc.get("sender") === "player" &&
+        !pending.some((part) => part.id === doc.id))
+      .map((doc) => clean(doc.get("text"), 1000)
+        .toLowerCase().replace(/\s+/g, " ").trim());
+
+    const eligible = !playerRequestedEnd &&
+      generated.signal === "none" &&
+      normalized.length >= 3 &&
+      /[a-z0-9]/i.test(normalized) &&
+      !priorPlayerTexts.includes(normalized);
+    const meaningful = eligible &&
+      combinedText.length >= 60 && normalized.split(/\s+/).length >= 8;
+
+    const batchId = pending[pending.length - 1].id;
+    const now = Date.now();
+
+    const committed = await db.runTransaction(async (tx) => {
+      // All reads before any writes (Firestore transaction requirement).
+      const [currentMatch, ...currentMessages] = await Promise.all([
+        tx.get(matchRef),
+        ...pending.map((doc) => tx.get(doc.ref)),
+      ]);
+
+      if (!currentMatch.exists || currentMatch.get("replyLock")?.id !== lockId) {
+        throw new HttpsError("aborted", "Reply lock expired.");
+      }
+      if (!isActiveRelationship(currentMatch.get("relationshipStatus"))) {
+        throw new HttpsError("failed-precondition", "This conversation has ended.");
+      }
+
+      const pendingReads = currentMessages;
+
+      if (pendingReads.some((doc) => doc.get("replyBatchId"))) {
+        return { alreadyReplied: true, bubbles: 0, endedByNpc: false, endedByPlayer: false };
+      }
+      if (pendingReads.some((doc) => !doc.exists)) {
+        throw new HttpsError("not-found", "Player message was removed.");
+      }
+
+      const previous = {
+        ...initialIntimacy,
+        ...(currentMatch.get("intimacy") ?? {}),
+      };
+      const next = calculateIntimacy(previous, {
+        eligible, meaningful, now: new Date(now),
+      });
+      const boundary = evaluateBoundary(
+        currentMatch.get("boundaryState") as
+          | { warnings?: number; calmExchanges?: number }
+          | undefined,
+        generated.signal,
+      );
+      const shouldEndByNpc = !playerRequestedEnd &&
+        boundary.shouldUnmatch &&
+        process.env.ORBIT_NPC_AUTO_UNMATCH === "true";
+
+      const outgoingBubbles = shouldEndByNpc
+        ? ["Kayaknya kita kurang cocok buat lanjut ngobrol. Aku mau berhenti sampai sini, ya."]
+        : generated.bubbles;
+
+      pending.forEach((doc) => tx.update(doc.ref, { replyBatchId: batchId }));
+
+      // Store the exact outgoing bubbles (fixes the old farewell bug).
+      outgoingBubbles.forEach((text, index) => {
+        tx.create(messagesRef.doc(`npc_reply_${batchId}_${index}`), {
+          sender: "npc",
+          text,
+          inReplyTo: batchId,
+          batchId,
+          bubbleIndex: index,
+          createdAt: FieldValue.serverTimestamp(),
+          displayAt: Timestamp.fromMillis(now + index * 700),
+        });
+      });
+
+      tx.update(matchRef, {
+        intimacy: next,
+        boundaryState: boundary.state,
+        ...(playerRequestedEnd
+          ? {
+              relationshipStatus: "unmatched_player",
+              unmatchReason: "player_requested_in_chat",
+              unmatchedAt: FieldValue.serverTimestamp(),
+            }
+          : shouldEndByNpc
+            ? {
+                relationshipStatus: "unmatched_npc",
+                unmatchReason: "repeated_boundary_violation",
+                unmatchedAt: FieldValue.serverTimestamp(),
+              }
+            : {}),
+      });
+
+      return {
+        alreadyReplied: false,
+        bubbles: outgoingBubbles.length,
+        endedByNpc: shouldEndByNpc,
+        endedByPlayer: playerRequestedEnd,
+      };
+    });
+
+    return { busy: false, ...committed };
+  } finally {
+    // Release only this invocation's quota lease, even after an AI failure.
+    // The expiration also recovers leases after a hard function timeout.
+    if (aiReserved) {
+      try {
+        await releaseAiRequest(db, uid, lockId);
+      } catch (error) {
+        console.error("ORBIT AI: Failed to release quota lease", {
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
+      }
+    }
+    // Always release our lock. Do not erase another invocation's lock.
+    try {
+      await db.runTransaction(async (tx) => {
+        const current = await tx.get(matchRef);
+        if (current.exists && current.get("replyLock")?.id === lockId) {
+          tx.update(matchRef, { replyLock: FieldValue.delete() });
+        }
+      });
+    } catch (error) {
+      console.error("ORBIT AI: Failed to release reply lock", {
+        errorType: error instanceof Error
+          ? error.name
+          : "UnknownError",
+      });
+    }
+  }
+}
+
+// ------------------------------------------------------------
+// 6. FIREBASE CALLABLE (AUTHENTICATED CLIENT ENTRY POINT)
 // ------------------------------------------------------------
 
 export const replyAsNpc = onCall(
-  { region: REGION, secrets: [openaiKey], timeoutSeconds: 60 },
+  {
+    region: REGION,
+    secrets: [openaiKey],
+    timeoutSeconds: 60,
+    enforceAppCheck,
+  },
   async (request) => {
     const uid = request.auth?.uid;
     const npcId: unknown = request.data?.npcId;
     const messageId: unknown = request.data?.messageId;
 
     if (!uid) throw new HttpsError("unauthenticated", "Please sign in.");
+    if (request.auth?.token.firebase?.sign_in_provider === "anonymous") {
+      throw new HttpsError(
+        "permission-denied",
+        "Anonymous accounts are not supported.",
+      );
+    }
     if (!validId(npcId) || !validId(messageId)) {
       throw new HttpsError("invalid-argument", "Invalid chat identifiers.");
     }
 
-    if (getApps().length === 0) initializeApp();
-    const db = getFirestore();
-    const matchRef = db.doc(`players/${uid}/matches/${npcId}`);
-    const messagesRef = matchRef.collection("messages");
-    const triggerRef = messagesRef.doc(messageId);
-    const lockId = randomUUID();
-
-    // Prevent parallel paid AI calls for the same room.
-    const acquired = await db.runTransaction(async (tx) => {
-      const [match, trigger] = await Promise.all([
-        tx.get(matchRef), tx.get(triggerRef),
-      ]);
-
-      if (!match.exists || !trigger.exists) {
-        throw new HttpsError("not-found", "Match or message not found.");
-      }
-      if (trigger.get("sender") !== "player") {
-        throw new HttpsError("permission-denied", "Not a player message.");
-      }
-      if (trigger.get("replyBatchId")) return "done";
-      if (!isActiveRelationship(match.get("relationshipStatus"))) {
-        throw new HttpsError("failed-precondition", "This conversation has ended.");
-      }
-
-      const lock = match.get("replyLock") as
-        | { id?: string; expiresAt?: number }
-        | undefined;
-      if ((lock?.expiresAt ?? 0) > Date.now()) return "busy";
-
-      tx.update(matchRef, {
-        replyLock: { id: lockId, expiresAt: Date.now() + ROOM_LOCK_MS },
-      });
-      return "claimed";
-    });
-
-    if (acquired === "done") return { busy: false, alreadyReplied: true };
-    if (acquired === "busy") return { busy: true };
-
-    let aiReserved = false;
-    try {
-      const [matchSnapshot, playerSnapshot, recentSnapshot] = await Promise.all([
-        matchRef.get(),
-        db.doc(`players/${uid}`).get(),
-        messagesRef.orderBy("createdAt", "desc").limit(HISTORY_LIMIT).get(),
-      ]);
-
-      const npc: Data = matchSnapshot.data() ?? {};
-      const player: Data = playerSnapshot.data() ?? {};
-      const ordered = [...recentSnapshot.docs].reverse();
-      const triggerIndex = ordered.findIndex((doc) => doc.id === messageId);
-      if (triggerIndex < 0) {
-        throw new HttpsError("failed-precondition", "Message outside recent history.");
-      }
-
-      const beforeTrigger = ordered.slice(0, triggerIndex + 1);
-      let lastNpcIndex = -1;
-      for (let i = 0; i < beforeTrigger.length; i++) {
-        if (beforeTrigger[i].get("sender") === "npc") lastNpcIndex = i;
-      }
-
-      // Mark unprocessed older messages as legacy; process only messages
-      // since the last NPC reply, up to the triggering player message.
-      const legacy = beforeTrigger.slice(0, lastNpcIndex + 1).filter((doc) =>
-        doc.get("sender") === "player" && !doc.get("replyBatchId"));
-      const pending = beforeTrigger.slice(lastNpcIndex + 1).filter((doc) =>
-        doc.get("sender") === "player" && !doc.get("replyBatchId"));
-
-      if (pending.length === 0) return { busy: false, alreadyReplied: true };
-      if (pending.length > MAX_BATCH_MESSAGES) {
-        throw new HttpsError("resource-exhausted", "Message batch is too large.");
-      }
-
-      const combinedText = pending
-        .map((doc) => clean(doc.get("text"), 1000))
-        .filter(Boolean)
-        .join("\n");
-      if (!combinedText) {
-        throw new HttpsError("invalid-argument", "Empty message batch.");
-      }
-
-      const playerRequestedEnd = isExplicitEndRequest(combinedText);
-      // Deterministic unmatch does not use the AI quota.
-      if (!playerRequestedEnd) {
-        aiReserved = await reserveAiRequest(db, uid, lockId);
-        if (!aiReserved) return { busy: true };
-      }
-
-      // --------------------------------------------------
-      // MESSAGE DELIVERY & READ RECEIPTS
-      // --------------------------------------------------
-
-      const updateReceipts = async (markAsRead: boolean) => {
-        await db.runTransaction(async (tx) => {
-          const [currentMatch, ...currentMessages] =
-            await Promise.all([
-              tx.get(matchRef),
-              ...pending.map((doc) => tx.get(doc.ref)),
-            ]);
-
-          // Ensure the current invocation still owns the lock.
-          if (
-            !currentMatch.exists ||
-            currentMatch.get("replyLock")?.id !== lockId
-          ) {
-            throw new HttpsError("aborted", "Reply lock expired.");
-          }
-
-          // Do not process ended conversations.
-          if (
-            !isActiveRelationship(
-              currentMatch.get("relationshipStatus")
-            )
-          ) {
-            throw new HttpsError(
-              "failed-precondition",
-              "This conversation has ended."
-            );
-          }
-
-          for (const doc of currentMessages) {
-            if (
-              !doc.exists ||
-              doc.get("sender") !== "player" ||
-              doc.get("replyBatchId")
-            ) {
-              continue;
-            }
-
-            const updates: Record<string, FieldValue> = {};
-
-            if (!doc.get("deliveredAt")) {
-              updates.deliveredAt = FieldValue.serverTimestamp();
-            }
-
-            if (markAsRead && !doc.get("readAt")) {
-              updates.readAt = FieldValue.serverTimestamp();
-            }
-
-            if (Object.keys(updates).length > 0) {
-              tx.update(doc.ref, updates);
-            }
-          }
-        });
-      };
-
-      // NPC receives the pending messages.
-      await updateReceipts(false);
-
-      // Simulate a short reading delay.
-      await new Promise<void>((resolve) =>
-        setTimeout(resolve, READ_DELAY_MS)
-      );
-
-      // NPC reads the pending messages.
-      await updateReceipts(true);
-
-      const rawScore = (npc.intimacy as { score?: unknown } | undefined)?.score;
-      const score = typeof rawScore === "number"
-        ? Math.max(0, Math.min(100, rawScore))
-        : 0;
-
-      // Explicit unmatch must work even if the OpenAI API is unavailable.
-      const generated: GeneratedReply = playerRequestedEnd
-        ? { bubbles: ["Oke, aku ngerti. Semoga kamu ketemu yang lebih cocok, ya."], signal: "none" }
-        : await generateNpcReply(
-          buildInstructions(npc, player, score),
-          buildHistory(npc, beforeTrigger, pending, combinedText),
-        );
-
-      const normalized = combinedText.toLowerCase().replace(/\s+/g, " ").trim();
-      const priorPlayerTexts = beforeTrigger
-        .filter((doc) => doc.get("sender") === "player" &&
-          !pending.some((part) => part.id === doc.id))
-        .map((doc) => clean(doc.get("text"), 1000)
-          .toLowerCase().replace(/\s+/g, " ").trim());
-
-      const eligible = !playerRequestedEnd &&
-        generated.signal === "none" &&
-        normalized.length >= 3 &&
-        /[a-z0-9]/i.test(normalized) &&
-        !priorPlayerTexts.includes(normalized);
-      const meaningful = eligible &&
-        combinedText.length >= 60 && normalized.split(/\s+/).length >= 8;
-
-      const batchId = pending[pending.length - 1].id;
-      const now = Date.now();
-
-      const committed = await db.runTransaction(async (tx) => {
-        // All reads before any writes (Firestore transaction requirement).
-        const [currentMatch, ...currentMessages] = await Promise.all([
-          tx.get(matchRef),
-          ...pending.map((doc) => tx.get(doc.ref)),
-          ...legacy.map((doc) => tx.get(doc.ref)),
-        ]);
-
-        if (!currentMatch.exists || currentMatch.get("replyLock")?.id !== lockId) {
-          throw new HttpsError("aborted", "Reply lock expired.");
-        }
-        if (!isActiveRelationship(currentMatch.get("relationshipStatus"))) {
-          throw new HttpsError("failed-precondition", "This conversation has ended.");
-        }
-
-        const pendingReads = currentMessages.slice(0, pending.length);
-        const legacyReads = currentMessages.slice(pending.length);
-        if (pendingReads.some((doc) => doc.get("replyBatchId"))) {
-          return { alreadyReplied: true, bubbles: 0, endedByNpc: false, endedByPlayer: false };
-        }
-        if (pendingReads.some((doc) => !doc.exists)) {
-          throw new HttpsError("not-found", "Player message was removed.");
-        }
-
-        const previous = {
-          ...initialIntimacy,
-          ...(currentMatch.get("intimacy") ?? {}),
-        };
-        const next = calculateIntimacy(previous, {
-          eligible, meaningful, now: new Date(now),
-        });
-        const boundary = evaluateBoundary(
-          currentMatch.get("boundaryState") as
-            | { warnings?: number; calmExchanges?: number }
-            | undefined,
-          generated.signal,
-        );
-        const shouldEndByNpc = !playerRequestedEnd &&
-          boundary.shouldUnmatch &&
-          process.env.ORBIT_NPC_AUTO_UNMATCH === "true";
-
-        const outgoingBubbles = shouldEndByNpc
-          ? ["Kayaknya kita kurang cocok buat lanjut ngobrol. Aku mau berhenti sampai sini, ya."]
-          : generated.bubbles;
-
-        legacyReads.forEach((doc) => {
-          if (doc.exists && !doc.get("replyBatchId")) {
-            tx.update(doc.ref, { replyBatchId: "legacy" });
-          }
-        });
-        pending.forEach((doc) => tx.update(doc.ref, { replyBatchId: batchId }));
-
-        // Store the exact outgoing bubbles (fixes the old farewell bug).
-        outgoingBubbles.forEach((text, index) => {
-          tx.create(messagesRef.doc(`npc_reply_${batchId}_${index}`), {
-            sender: "npc",
-            text,
-            inReplyTo: batchId,
-            batchId,
-            bubbleIndex: index,
-            createdAt: FieldValue.serverTimestamp(),
-            displayAt: Timestamp.fromMillis(now + index * 700),
-          });
-        });
-
-        tx.update(matchRef, {
-          intimacy: next,
-          boundaryState: boundary.state,
-          ...(playerRequestedEnd
-            ? {
-                relationshipStatus: "unmatched_player",
-                unmatchReason: "player_requested_in_chat",
-                unmatchedAt: FieldValue.serverTimestamp(),
-              }
-            : shouldEndByNpc
-              ? {
-                  relationshipStatus: "unmatched_npc",
-                  unmatchReason: "repeated_boundary_violation",
-                  unmatchedAt: FieldValue.serverTimestamp(),
-                }
-              : {}),
-        });
-
-        return {
-          alreadyReplied: false,
-          bubbles: outgoingBubbles.length,
-          endedByNpc: shouldEndByNpc,
-          endedByPlayer: playerRequestedEnd,
-        };
-      });
-
-      return { busy: false, ...committed };
-    } finally {
-      // Release only this invocation's quota lease, even after an AI failure.
-      // The expiration also recovers leases after a hard function timeout.
-      if (aiReserved) {
-        try {
-          await releaseAiRequest(db, uid, lockId);
-        } catch (error) {
-          console.error("ORBIT AI: Failed to release quota lease", {
-            errorType: error instanceof Error ? error.name : "UnknownError",
-          });
-        }
-      }
-      // Always release our lock. Do not erase another invocation's lock.
-      try {
-        await db.runTransaction(async (tx) => {
-          const current = await tx.get(matchRef);
-          if (current.exists && current.get("replyLock")?.id === lockId) {
-            tx.update(matchRef, { replyLock: FieldValue.delete() });
-          }
-        });
-      } catch (error) {
-        console.error("ORBIT AI: Failed to release reply lock", {
-          errorType: error instanceof Error
-            ? error.name
-            : "UnknownError",
-        });
-      }
-    }
+    return processNpcReply(uid, npcId, messageId);
   },
 );

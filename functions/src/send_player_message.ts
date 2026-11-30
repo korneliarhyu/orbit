@@ -1,16 +1,22 @@
 
+import { enforceAppCheck } from "./app_check_config";
 import { getApps, initializeApp } from "firebase-admin/app";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  Timestamp,
+  getFirestore,
+} from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 
 import { isActiveRelationship } from "./relationship_state";
 
 // ==========================================
-// RATE LIMIT CONFIGURATION
+// RATE LIMIT & QUEUE CONFIGURATION
 // ==========================================
 
 const MESSAGE_LIMIT = 5;
 const MESSAGE_WINDOW_MS = 60_000;
+const REPLY_DEBOUNCE_MS = 2_000;
 
 const validId = (value: unknown): value is string =>
   typeof value === "string" &&
@@ -21,7 +27,10 @@ const validId = (value: unknown): value is string =>
 // ==========================================
 
 export const sendPlayerMessage = onCall(
-  { region: "asia-southeast1" },
+  {
+    region: "asia-southeast1",
+    enforceAppCheck,
+  },
   async (request) => {
     const uid = request.auth?.uid;
     const npcId: unknown = request.data?.npcId;
@@ -32,6 +41,17 @@ export const sendPlayerMessage = onCall(
       throw new HttpsError(
         "unauthenticated",
         "Sign in first.",
+      );
+    }
+
+    // Block anonymous accounts
+    if (
+      request.auth?.token.firebase?.sign_in_provider ===
+      "anonymous"
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "Anonymous accounts are not supported.",
       );
     }
 
@@ -62,19 +82,19 @@ export const sendPlayerMessage = onCall(
       .collection("messages")
       .doc();
 
-    // Server-only rate limit document.
+    // Server-only rate limit document
     const limitRef = db.doc(
       `orbitRateLimits/${uid}`,
     );
 
     await db.runTransaction(async (tx) => {
-      // All reads before writes.
+      // All reads before writes
       const [match, limitSnapshot] = await Promise.all([
         tx.get(matchRef),
         tx.get(limitRef),
       ]);
 
-      // Validate conversation.
+      // Validate conversation
       if (!match.exists) {
         throw new HttpsError(
           "not-found",
@@ -82,9 +102,11 @@ export const sendPlayerMessage = onCall(
         );
       }
 
-      if (!isActiveRelationship(
-        match.get("relationshipStatus")
-      )) {
+      if (
+        !isActiveRelationship(
+          match.get("relationshipStatus"),
+        )
+      ) {
         throw new HttpsError(
           "failed-precondition",
           "This conversation has ended.",
@@ -117,7 +139,7 @@ export const sendPlayerMessage = onCall(
         );
       }
 
-      // Update rate limit.
+      // Update rate limit
       tx.set(
         limitRef,
         {
@@ -142,6 +164,30 @@ export const sendPlayerMessage = onCall(
         // Delivery & read receipts
         deliveredAt: null,
         readAt: null,
+      });
+
+      // ======================================
+      // PERSISTENT NPC REPLY QUEUE
+      // ======================================
+      tx.update(matchRef, {
+        "replyQueue.latestMessageId": messageRef.id,
+        "replyQueue.revision": FieldValue.increment(1),
+        "replyQueue.requestedAt":
+          FieldValue.serverTimestamp(),
+        "replyQueue.notBefore": Timestamp.fromMillis(
+          now + REPLY_DEBOUNCE_MS,
+        ),
+
+        // Background worker state
+        "replyQueue.status": "queued",
+        "replyQueue.failureReason": null,
+        "replyQueue.finishedAt": null,
+
+        // Recovery state
+        "replyQueue.recoveryAttempts": 0,
+        "replyQueue.recoveryAfter": Timestamp.fromMillis(
+          now + 10 * 60_000,
+        ),
       });
     });
 

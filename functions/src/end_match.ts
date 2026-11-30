@@ -1,17 +1,26 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-
+import { enforceAppCheck } from "./app_check_config";
 import { isActiveRelationship } from "./relationship_state";
 
 export const endMatch = onCall(
-  { region: "asia-southeast1" },
+  {
+    region: "asia-southeast1",
+    enforceAppCheck,
+  },
   async (request) => {
     const uid = request.auth?.uid;
     const npcId: unknown = request.data?.npcId;
 
     if (!uid) {
       throw new HttpsError("unauthenticated", "Sign in first.");
+    }
+    if (request.auth?.token.firebase?.sign_in_provider === "anonymous") {
+      throw new HttpsError(
+        "permission-denied",
+        "Anonymous accounts are not supported.",
+      );
     }
 
     if (

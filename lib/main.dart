@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,86 +24,139 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 1. Initialize Firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  // 2. Detect device and configure Firebase
+  // 2. Configure Firebase and App Check
   await configureFirebase();
 
-  // 4. Launch ORBIT
+  // 3. Launch ORBIT
   runApp(const OrbitApp());
+}
+
+// ==================================================
+// FIREBASE APP CHECK
+// ==================================================
+Future<void> configureAppCheck() async {
+  // Android is currently ORBIT's supported target.
+  if (kIsWeb ||
+      defaultTargetPlatform != TargetPlatform.android) {
+    OrbitLogger.debug(
+      'ORBIT App Check: UNSUPPORTED PLATFORM -> SKIPPED',
+    );
+    return;
+  }
+
+  if (kDebugMode) {
+    // Development on physical Android devices only.
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidDebugProvider(),
+    );
+
+    OrbitLogger.debug(
+      'ORBIT App Check: DEBUG PROVIDER',
+    );
+  } else {
+    // Profile and release builds use real attestation.
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidPlayIntegrityProvider(),
+    );
+
+    OrbitLogger.debug(
+      'ORBIT App Check: PLAY INTEGRITY',
+    );
+  }
 }
 
 // ==================================================
 // AUTOMATIC FIREBASE CONFIGURATION
 // ==================================================
 Future<void> configureFirebase() async {
-  // Release mode always uses Firebase Cloud.
+  // Release and profile builds always use Firebase Cloud.
   if (!kDebugMode) {
-    OrbitLogger.debug('ORBIT Firebase: RELEASE -> CLOUD');
+    OrbitLogger.debug(
+      'ORBIT Firebase: RELEASE/PROFILE -> CLOUD',
+    );
+
+    await configureAppCheck();
     return;
   }
 
   // This configuration targets Android devices.
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-    OrbitLogger.debug('ORBIT Firebase: NON-ANDROID -> CLOUD');
+  if (kIsWeb ||
+      defaultTargetPlatform != TargetPlatform.android) {
+    OrbitLogger.debug(
+      'ORBIT Firebase: NON-ANDROID -> CLOUD',
+    );
     return;
   }
 
   try {
-    // Detect the Android device type.
     final deviceInfo = DeviceInfoPlugin();
     final androidInfo = await deviceInfo.androidInfo;
 
-    final bool isPhysicalDevice = androidInfo.isPhysicalDevice;
+    final bool isPhysicalDevice =
+        androidInfo.isPhysicalDevice;
 
-    OrbitLogger.debug('ORBIT Device: ${androidInfo.model}');
+    OrbitLogger.debug(
+      'ORBIT Device: ${androidInfo.model}',
+    );
 
     // ================================================
     // PHYSICAL ANDROID DEVICE
-    // USB DEBUGGING / WIRELESS DEBUGGING
     // ================================================
     if (isPhysicalDevice) {
-      OrbitLogger.debug('ORBIT Firebase: PHYSICAL DEVICE -> CLOUD');
+      OrbitLogger.debug(
+        'ORBIT Firebase: PHYSICAL DEVICE -> CLOUD',
+      );
 
-      // No emulator configuration needed.
-      // Firebase uses its default cloud endpoints.
+      await configureAppCheck();
       return;
     }
 
     // ================================================
     // ANDROID EMULATOR
     // ================================================
-    OrbitLogger.debug('ORBIT Firebase: ANDROID EMULATOR -> LOCAL');
+    OrbitLogger.debug(
+      'ORBIT Firebase: ANDROID EMULATOR -> LOCAL',
+    );
 
-    // Android Emulator accesses the host PC
-    // using 10.0.2.2.
     const String host = '10.0.2.2';
 
     // Firebase Authentication Emulator
-    await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+    await FirebaseAuth.instance.useAuthEmulator(
+      host,
+      9099,
+    );
 
     // Cloud Firestore Emulator
-    FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      host,
+      8080,
+    );
 
     // Cloud Functions Emulator
-    FirebaseFunctions.instanceFor(region: 'asia-southeast1')
-        .useFunctionsEmulator(host, 5001);
+    FirebaseFunctions.instanceFor(
+      region: 'asia-southeast1',
+    ).useFunctionsEmulator(host, 5001);
 
-    OrbitLogger.debug('ORBIT Firebase: LOCAL EMULATORS CONFIGURED');
+    OrbitLogger.debug(
+      'ORBIT Firebase: LOCAL EMULATORS CONFIGURED',
+    );
+
+    OrbitLogger.debug(
+      'ORBIT App Check: LOCAL EMULATOR -> SKIPPED',
+    );
 
     OrbitLogger.debug('Auth: $host:9099');
-
     OrbitLogger.debug('Firestore: $host:8080');
-
     OrbitLogger.debug('Functions: $host:5001');
   } catch (error) {
     OrbitLogger.debug(
-      'ORBIT Firebase: Device detection/config '
-      'failed: $error',
+      'ORBIT Firebase: Configuration failed: $error',
     );
 
-    // Do not silently switch endpoints after a
-    // partial Firebase emulator configuration.
     rethrow;
   }
 }

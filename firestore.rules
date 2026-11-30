@@ -6,67 +6,152 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return request.auth != null
-        && request.auth.uid == userId;
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     // =========================================
     // 1. PLAYER PROFILE
     // =========================================
+    function profileFields() {
+      return ['username', 'gender', 'origin_sector', 'birth_month',
+        'birth_day', 'zodiac', 'typeOfMan', 'aboutYou', 'updatedAt'];
+    }
+
+    function nonEmptyText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function validBirthday(month, day) {
+      return month is int && month >= 1 && month <= 12
+        && day is int && day >= 1
+        && day <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+    }
+
+    function validProfileIdentity(data) {
+      return nonEmptyText(data.username, 40)
+        && data.username.size() >= 3
+        && nonEmptyText(data.gender, 40)
+        && nonEmptyText(data.get('origin_sector', data.get('originSector', null)), 80)
+        && validBirthday(
+          data.get('birth_month', data.get('birthMonth', null)),
+          data.get('birth_day', data.get('birthDay', null))
+        );
+    }
+
+    function validZodiac(value) {
+      return value is string && value in [
+        'Capricorn', 'Aquarius', 'Pisces', 'Aries', 'Taurus', 'Gemini',
+        'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'
+      ];
+    }
+
+    function validPreferences(value) {
+      return value is list && value.size() <= 6
+        && value.hasOnly([
+          'Gentle', 'Funny', 'Loyal', 'Confident', 'Romantic', 'Caring',
+          'Intelligent', 'Goal-Oriented', 'Calm', 'Ambitious', 'Mature',
+          'Playful', 'Special', 'Adventurous', 'Mysterious', 'Communicative',
+          'Thoughtful', 'Smart', 'Protective', 'Good Listener'
+        ]) && value.toSet().size() == value.size();
+    }
+
+    function validAbout(value) {
+      return value is string && value.size() <= 180;
+    }
+
+    function validNewProfile(data) {
+      return data.keys().hasOnly(profileFields())
+        && data.keys().hasAll([
+          'username', 'gender', 'origin_sector', 'birth_month',
+          'birth_day', 'zodiac', 'updatedAt'
+        ])
+        && validProfileIdentity(data)
+        && validZodiac(data.zodiac)
+        && validPreferences(data.get('typeOfMan', []))
+        && validAbout(data.get('aboutYou', ''))
+        && data.updatedAt == request.time;
+    }
+
+    function validProfileUpdate(data, changed) {
+      // Preserve untouched legacy fields; do not allow clients to add or
+      // modify them. Validate core identity using canonical or legacy keys.
+      return changed.hasOnly(profileFields())
+        && validProfileIdentity(data)
+        && data.updatedAt == request.time
+        && (!changed.hasAny(['zodiac']) || validZodiac(data.zodiac))
+        && (!changed.hasAny(['typeOfMan']) || validPreferences(data.typeOfMan))
+        && (!changed.hasAny(['aboutYou']) || validAbout(data.aboutYou))
+        && (!changed.hasAny(['origin_sector']) || nonEmptyText(data.origin_sector, 80))
+        && (!changed.hasAny(['birth_month', 'birth_day']) ||
+          validBirthday(data.birth_month, data.birth_day));
+    }
+
     match /players/{userId} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validNewProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && validProfileUpdate(request.resource.data,
+          request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
     }
 
     // =========================================
     // 2. MATCHED NPCs
     // =========================================
+    function validInitialIntimacy(value) {
+      return value is map && value.keys().hasOnly([
+        'score', 'level', 'totalExchanges', 'activeDays', 'xpToday', 'lastActiveDay'
+      ]) && value.keys().hasAll([
+        'score', 'level', 'totalExchanges', 'activeDays', 'xpToday', 'lastActiveDay'
+      ])
+        && value.score is int && value.score == 0
+        && value.level is int && value.level == 1
+        && value.totalExchanges is int && value.totalExchanges == 0
+        && value.activeDays is int && value.activeDays == 0
+        && value.xpToday is int && value.xpToday == 0
+        && value.lastActiveDay == null;
+    }
+
+    function validNpcTraits(value) {
+      return value is list && value.size() >= 2 && value.size() <= 3
+        && value.hasOnly([
+          'Intellectual', 'Playful', 'Kind', 'Adventurous', 'Open-minded',
+          'Mysterious', 'Romantic', 'Witty', 'Serious'
+        ]) && value.toSet().size() == value.size();
+    }
+
+    function validMatch(data, npcId) {
+      let fields = [
+        'npcId', 'name', 'age', 'species', 'avatarIndex', 'bio',
+        'archetypeId', 'archetype', 'traits', 'career', 'npcStarts',
+        'firstMessage', 'opened', 'matchedAt', 'relationshipStatus', 'intimacy'
+      ];
+      return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+        && npcId.matches('^[A-Za-z0-9_-]{1,140}$') && data.npcId == npcId
+        && nonEmptyText(data.name, 80)
+        && data.age is int && data.age >= 18 && data.age <= 120
+        && nonEmptyText(data.species, 80)
+        && data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 10000
+        && nonEmptyText(data.bio, 350)
+        && nonEmptyText(data.archetypeId, 80)
+        && nonEmptyText(data.archetype, 100)
+        && validNpcTraits(data.traits)
+        && nonEmptyText(data.career, 80)
+        && data.npcStarts is bool
+        && ((data.npcStarts == true && nonEmptyText(data.firstMessage, 500))
+          || (data.npcStarts == false && data.firstMessage == null))
+        && data.opened == false
+        && data.matchedAt == request.time
+        && data.relationshipStatus == 'active'
+        && validInitialIntimacy(data.intimacy);
+    }
+
     match /players/{userId}/matches/{npcId} {
-
       allow read: if isOwner(userId);
-
-      // Flutter can create a new active match.
       allow create: if isOwner(userId)
-        && request.resource.data.keys().hasOnly([
-          'npcId',
-          'name',
-          'age',
-          'species',
-          'avatarIndex',
-          'bio',
-          'archetypeId',
-          'archetype',
-          'traits',
-          'career',
-          'npcStarts',
-          'firstMessage',
-          'opened',
-          'matchedAt',
-          'relationshipStatus',
-          'intimacy'
-        ])
-        && request.resource.data.keys().hasAll([
-          'npcId',
-          'relationshipStatus',
-          'opened',
-          'intimacy'
-        ])
-        && request.resource.data.npcId == npcId
-        && request.resource.data.relationshipStatus == 'active'
-        && request.resource.data.opened == false
-        && request.resource.data.intimacy is map
-        && request.resource.data.intimacy.score == 0
-        && request.resource.data.intimacy.level == 1
-        && request.resource.data.intimacy.totalExchanges == 0
-        && request.resource.data.intimacy.activeDays == 0
-        && request.resource.data.intimacy.xpToday == 0
-        && request.resource.data.intimacy.lastActiveDay == null
-        && request.resource.data.intimacy.keys().hasOnly([
-          'score',
-          'level',
-          'totalExchanges',
-          'activeDays',
-          'xpToday',
-          'lastActiveDay'
-        ]);
+        && validMatch(request.resource.data, npcId);
 
       // Flutter can ONLY mark a match as opened.
       allow update: if isOwner(userId)
@@ -134,6 +219,12 @@ service cloud.firestore {
 
       // Message creation and deletion remain backend-only.
       allow create, delete: if false;
+    }
+    // =========================================
+    // 4. SERVER-ONLY AI AND MESSAGE QUOTA
+    // =========================================
+    match /orbitRateLimits/{userId} {
+      allow read, write: if false;
     }
   }
 }
