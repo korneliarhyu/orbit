@@ -28,6 +28,7 @@ dependencies:
   # Media
   # Device Configuration
   device_info_plus: ^13.3.0
+  firebase_messaging: ^17.1.0
 
   # Icons
 dev_dependencies:

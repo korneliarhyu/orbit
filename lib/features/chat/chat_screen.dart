@@ -12,7 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_avatar.dart';
 import '../../core/widgets/app_icon_button.dart';
-import '../../core/services/ai_service.dart';
+
 import '../../core/services/active_conversation_tracker.dart';
 import '../../core/utils/message_visibility.dart';
 import '../../core/utils/message_read_status.dart';
@@ -49,7 +49,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   int _previousMessageCount = -1;
 
-  StreamSubscription<NpcReplyFailure>? _replyFailureSubscription;
+  int? _lastNotifiedFailureRevision;
+  int? _currentFailedRevision;
+
   Timer? _revealTimer;
 
   DateTime? _nextReveal;
@@ -61,53 +63,79 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _openingMatch = false;
   bool _openedMatch = false;
 
-  final _ai = AiService.instance;
-
   // ====================================================
   // INITIALIZATION
   // ====================================================
   @override
   void initState() {
     super.initState();
+
     _readOwnerUid = FirebaseAuth.instance.currentUser?.uid;
+
     WidgetsBinding.instance.addObserver(this);
 
     final service = NpcChatService.instance;
 
     _matchStream = service.watchMatch(widget.npcId);
     _messagesStream = service.watchMessages(widget.npcId);
-    _ai.addListener(_onReplyStateChanged);
-    _replyFailureSubscription = _ai.failures.listen(_onReplyFailure);
   }
 
-  void _onReplyStateChanged() {
-    if (mounted) setState(() {});
-  }
+  // ====================================================
+  // BACKEND REPLY FAILURE HANDLING
+  // ====================================================
+  void _queueReplyFailure(Map<String, dynamic> npc, {required bool ended}) {
+    final queue = npc['replyQueue'];
 
-  void _onReplyFailure(NpcReplyFailure failure) {
-    if (failure.uid != _readOwnerUid ||
-        failure.npcId != widget.npcId ||
-        !_canMarkRead) {
+    if (ended || queue is! Map) {
+      _currentFailedRevision = null;
       return;
     }
-    OrbitLogger.error('NPC reply failed', error: failure.error);
-    final error = failure.error;
-    if (error is FirebaseFunctionsException &&
-        error.code == 'resource-exhausted') {
-      final details = error.details;
-      final reason = details is Map ? details['reason'] : null;
+
+    final revision = queue['revision'];
+    final status = queue['status'];
+    final finishedRevision = queue['finishedRevision'];
+
+    if (status != 'failed' ||
+        revision is! int ||
+        finishedRevision != revision) {
+      _currentFailedRevision = null;
+      return;
+    }
+
+    _currentFailedRevision = revision;
+
+    if (_lastNotifiedFailureRevision == revision) {
+      return;
+    }
+
+    final reason = queue['failureReason'];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_canMarkRead ||
+          _currentFailedRevision != revision ||
+          _lastNotifiedFailureRevision == revision) {
+        return;
+      }
+
+      _lastNotifiedFailureRevision = revision;
+
+      OrbitLogger.debug('ORBIT backend reply failed: $reason');
+
       if (reason == 'ai_daily_quota') {
         _showChatNotice('Daily demo limit reached. Your messages are saved.');
         return;
       }
+
       if (reason == 'ai_rate_limit') {
         _showChatNotice('Your messages are saved. Try again in a moment.');
         return;
       }
-    }
-    _showChatNotice(
-      'Your messages are saved. Your companion could not reply right now.',
-    );
+
+      _showChatNotice(
+        'Your messages are saved. '
+        'Your companion could not reply right now.',
+      );
+    });
   }
 
   // Keep technical details out of user-facing notifications.
@@ -272,23 +300,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final text = _controller.text.trim();
 
     if (text.isEmpty || _sending) return;
+
     final ownerUid = FirebaseAuth.instance.currentUser?.uid;
-    if (ownerUid == null || ownerUid != _readOwnerUid) return;
+
+    if (ownerUid == null || ownerUid != _readOwnerUid) {
+      return;
+    }
+
     final npcId = widget.npcId;
 
-    // Firestore NPC chat
     setState(() => _sending = true);
 
     try {
-      final messageId = await NpcChatService.instance.sendPlayerMessage(
-        npcId: npcId,
-        text: text,
-      );
+      // Backend automatically queues the NPC reply.
+      await NpcChatService.instance.sendPlayerMessage(npcId: npcId, text: text);
 
-      // Schedule even if the player left while the send was in flight.
-      _ai.queueReply(ownerUid: ownerUid, npcId: npcId, messageId: messageId);
-
-      if (!mounted) return;
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != ownerUid) {
+        return;
+      }
 
       if (_controller.text.trim() == text) {
         _controller.clear();
@@ -301,6 +330,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         error: error,
         stackTrace: stackTrace,
       );
+
       if (!mounted) return;
 
       _showChatNotice(_sendErrorMessage(error));
@@ -354,12 +384,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       await NpcChatService.instance.endMatch(widget.npcId);
 
-      final ownerUid = _readOwnerUid;
-      if (ownerUid != null) {
-        _ai.cancelQueuedReply(ownerUid: ownerUid, npcId: widget.npcId);
-      }
-
       if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Connection ended.')));
 
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Connection ended.')));
@@ -410,8 +438,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     ActiveConversationTracker.instance.unregister(this);
 
-    _ai.removeListener(_onReplyStateChanged);
-    unawaited(_replyFailureSubscription?.cancel());
     _revealTimer?.cancel();
 
     _controller.dispose();
@@ -489,6 +515,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         final status = npc['relationshipStatus'] as String? ?? 'active';
 
         final ended = status != 'active';
+
+        _queueReplyFailure(npc, ended: ended);
 
         return _roomLayout(
           name: displayName,
@@ -722,33 +750,36 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
 
         // Find current reply batch and read status.
-        String? awaitingBatchId;
-        bool awaitingMessageRead = false;
 
-        final awaitingReplyToMessageId = _ai.activeMessageId(widget.npcId);
-        if (awaitingReplyToMessageId != null) {
-          for (final doc in documents) {
-            if (doc.id == awaitingReplyToMessageId) {
-              final data = doc.data();
+        // ====================================================
+        // BACKEND-DRIVEN TYPING STATE
+        // ====================================================
 
-              awaitingMessageRead = data['readAt'] is Timestamp;
+        final queue = npc['replyQueue'];
+        final lock = npc['replyLock'];
 
-              final batchId = data['replyBatchId'];
+        final queueIsPending =
+            queue is Map &&
+            queue['status'] == 'queued' &&
+            queue['revision'] != queue['finishedRevision'];
 
-              if (batchId is String &&
-                  batchId.isNotEmpty &&
-                  batchId != 'legacy') {
-                awaitingBatchId = batchId;
-              }
+        final lockExpiresAt = lock is Map ? lock['expiresAt'] : null;
 
-              break;
-            }
-          }
-        }
+        final lockExpiry = lockExpiresAt is num
+            ? DateTime.fromMillisecondsSinceEpoch(lockExpiresAt.toInt())
+            : null;
+
+        final hasPendingReadMessage = documents.any((doc) {
+          final data = doc.data();
+          final batchId = data['replyBatchId'];
+
+          return data['sender'] == 'player' &&
+              data['readAt'] is Timestamp &&
+              (batchId == null || batchId == '');
+        });
 
         DateTime? upcomingReveal;
         DateTime? upcomingNpcReveal;
-        bool hasVisibleReply = false;
 
         final now = DateTime.now();
 
@@ -767,12 +798,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               upcomingNpcReveal = at;
             }
             continue;
-          }
-
-          if (awaitingBatchId != null &&
-              message['sender'] == 'npc' &&
-              message['inReplyTo'] == awaitingBatchId) {
-            hasVisibleReply = true;
           }
 
           entries.add(
@@ -808,15 +833,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             (nextRefresh == null || typingAt.isBefore(nextRefresh))) {
           nextRefresh = typingAt;
         }
+
+        // Refresh when an active processing lock expires.
+        if (!ended &&
+            queueIsPending &&
+            lockExpiry != null &&
+            lockExpiry.isAfter(now) &&
+            (nextRefresh == null || lockExpiry.isBefore(nextRefresh))) {
+          nextRefresh = lockExpiry;
+        }
+
         _scheduleReveal(nextRefresh);
 
-        // Preserve normal AI typing while a read message is being processed,
-        // but do not show it throughout a long scheduled delay.
+        // Show typing while backend processes read messages.
         final reactiveTyping =
             upcomingNpcReveal == null &&
-            awaitingReplyToMessageId != null &&
-            awaitingMessageRead &&
-            !hasVisibleReply;
+            queueIsPending &&
+            lockExpiry != null &&
+            lockExpiry.isAfter(now) &&
+            hasPendingReadMessage;
+
         final showTyping = !ended && (reactiveTyping || scheduledTyping);
 
         // Auto-scroll when a message becomes visible.

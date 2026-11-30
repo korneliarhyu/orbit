@@ -226,5 +226,12 @@ service cloud.firestore {
     match /orbitRateLimits/{userId} {
       allow read, write: if false;
     }
+
+    // =========================================
+    // 5. SERVER-ONLY PUSH DEVICE REGISTRY
+    // =========================================
+    match /orbitPushDevices/{fid} {
+      allow read, write: if false;
+    }
   }
 }

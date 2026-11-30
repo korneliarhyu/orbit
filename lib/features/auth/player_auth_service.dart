@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/utils/orbit_logger.dart';
+import '../../core/services/push_device_service.dart';
 
 class PlayerAuthService {
   PlayerAuthService._();
@@ -72,7 +73,7 @@ class PlayerAuthService {
   }
 
   // LOGOUT
-  Future<void> logout() => _auth.signOut();
+  Future<void> logout() => PushDeviceService.instance.signOut();
 
   // CURRENT USER
   User? get currentUser => _auth.currentUser;

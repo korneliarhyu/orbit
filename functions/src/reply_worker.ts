@@ -1,20 +1,13 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getApps, initializeApp } from "firebase-admin/app";
-import {
-  FieldValue,
-  Timestamp,
-  getFirestore,
-} from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore, } from "firebase-admin/firestore";
 import { getFunctions } from "firebase-admin/functions";
-
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { onTaskDispatched } from "firebase-functions/v2/tasks";
-import {
-  HttpsError,
-  onRequest,
-} from "firebase-functions/v2/https";
+import { HttpsError, onRequest, } from "firebase-functions/v2/https";
 import { processNpcReply } from "./reply_as_npc";
 import { isActiveRelationship } from "./relationship_state";
+import { sendNpcNotification } from "./push_notifications";
 
 // ==================================================
 // CONFIGURATION
@@ -249,6 +242,32 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
       console.log("ORBIT Worker: Job completed", {
         revision,
       });
+
+      // Notify only when new NPC replies were committed.
+      if (
+        "alreadyReplied" in result &&
+        result.alreadyReplied === false
+      ) {
+        try {
+          const current = await matchRef.get();
+
+          if (
+            current.exists &&
+            isActiveRelationship(
+              current.get("relationshipStatus"),
+            )
+          ) {
+            await sendNpcNotification(db, uid, npcId);
+          }
+        } catch (error) {
+          console.warn("ORBIT Push: Notification failed", {
+            errorType:
+              error instanceof Error
+                ? error.name
+                : "unknown",
+          });
+        }
+      }
 
     } catch (error) {
       const code =

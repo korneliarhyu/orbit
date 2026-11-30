@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'player_auth_service.dart';
 import '../splash_screen.dart';
 
 import '../../core/utils/orbit_logger.dart';
@@ -57,7 +58,7 @@ class _AuthGateState extends State<AuthGate> {
       if (invalidSession) {
         OrbitLogger.debug('ORBIT: Invalid session, signing out.');
         if (FirebaseAuth.instance.currentUser?.uid == user.uid) {
-          await FirebaseAuth.instance.signOut();
+          await PlayerAuthService.instance.logout();
         }
         return _GatePage.signUp;
       }
@@ -154,7 +155,7 @@ class _AuthGateState extends State<AuthGate> {
             TextButton(onPressed: onRetry, child: const Text('Retry')),
             TextButton(
               onPressed: () async {
-                await FirebaseAuth.instance.signOut();
+                await PlayerAuthService.instance.logout();
               },
               child: const Text('Back to Sign In'),
             ),

@@ -12,3 +12,6 @@ export {
   recoverNpcReplies,
   debugRecoverNpcReplies,
 } from "./reply_worker";
+
+// Push Notification Management
+export { managePushDevice } from "./push_devices";

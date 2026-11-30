@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:device_info_plus/device_info_plus.dart';
 
 import 'firebase_options.dart';
@@ -16,6 +18,9 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
 import 'core/services/global_message_listener.dart';
 import 'core/utils/orbit_logger.dart';
+import 'core/services/push_device_service.dart';
+
+bool _usingLocalFirebase = false;
 
 // ==================================================
 // ORBIT - MAIN
@@ -24,9 +29,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 1. Initialize Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // 2. Configure Firebase and App Check
   await configureFirebase();
@@ -40,11 +43,8 @@ Future<void> main() async {
 // ==================================================
 Future<void> configureAppCheck() async {
   // Android is currently ORBIT's supported target.
-  if (kIsWeb ||
-      defaultTargetPlatform != TargetPlatform.android) {
-    OrbitLogger.debug(
-      'ORBIT App Check: UNSUPPORTED PLATFORM -> SKIPPED',
-    );
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    OrbitLogger.debug('ORBIT App Check: UNSUPPORTED PLATFORM -> SKIPPED');
     return;
   }
 
@@ -54,18 +54,14 @@ Future<void> configureAppCheck() async {
       providerAndroid: const AndroidDebugProvider(),
     );
 
-    OrbitLogger.debug(
-      'ORBIT App Check: DEBUG PROVIDER',
-    );
+    OrbitLogger.debug('ORBIT App Check: DEBUG PROVIDER');
   } else {
     // Profile and release builds use real attestation.
     await FirebaseAppCheck.instance.activate(
       providerAndroid: const AndroidPlayIntegrityProvider(),
     );
 
-    OrbitLogger.debug(
-      'ORBIT App Check: PLAY INTEGRITY',
-    );
+    OrbitLogger.debug('ORBIT App Check: PLAY INTEGRITY');
   }
 }
 
@@ -75,20 +71,15 @@ Future<void> configureAppCheck() async {
 Future<void> configureFirebase() async {
   // Release and profile builds always use Firebase Cloud.
   if (!kDebugMode) {
-    OrbitLogger.debug(
-      'ORBIT Firebase: RELEASE/PROFILE -> CLOUD',
-    );
+    OrbitLogger.debug('ORBIT Firebase: RELEASE/PROFILE -> CLOUD');
 
     await configureAppCheck();
     return;
   }
 
   // This configuration targets Android devices.
-  if (kIsWeb ||
-      defaultTargetPlatform != TargetPlatform.android) {
-    OrbitLogger.debug(
-      'ORBIT Firebase: NON-ANDROID -> CLOUD',
-    );
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    OrbitLogger.debug('ORBIT Firebase: NON-ANDROID -> CLOUD');
     return;
   }
 
@@ -96,20 +87,15 @@ Future<void> configureFirebase() async {
     final deviceInfo = DeviceInfoPlugin();
     final androidInfo = await deviceInfo.androidInfo;
 
-    final bool isPhysicalDevice =
-        androidInfo.isPhysicalDevice;
+    final bool isPhysicalDevice = androidInfo.isPhysicalDevice;
 
-    OrbitLogger.debug(
-      'ORBIT Device: ${androidInfo.model}',
-    );
+    OrbitLogger.debug('ORBIT Device: ${androidInfo.model}');
 
     // ================================================
     // PHYSICAL ANDROID DEVICE
     // ================================================
     if (isPhysicalDevice) {
-      OrbitLogger.debug(
-        'ORBIT Firebase: PHYSICAL DEVICE -> CLOUD',
-      );
+      OrbitLogger.debug('ORBIT Firebase: PHYSICAL DEVICE -> CLOUD');
 
       await configureAppCheck();
       return;
@@ -118,44 +104,31 @@ Future<void> configureFirebase() async {
     // ================================================
     // ANDROID EMULATOR
     // ================================================
-    OrbitLogger.debug(
-      'ORBIT Firebase: ANDROID EMULATOR -> LOCAL',
-    );
+    OrbitLogger.debug('ORBIT Firebase: ANDROID EMULATOR -> LOCAL');
 
     const String host = '10.0.2.2';
 
     // Firebase Authentication Emulator
-    await FirebaseAuth.instance.useAuthEmulator(
-      host,
-      9099,
-    );
+    await FirebaseAuth.instance.useAuthEmulator(host, 9099);
 
     // Cloud Firestore Emulator
-    FirebaseFirestore.instance.useFirestoreEmulator(
-      host,
-      8080,
-    );
+    FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
 
     // Cloud Functions Emulator
-    FirebaseFunctions.instanceFor(
-      region: 'asia-southeast1',
-    ).useFunctionsEmulator(host, 5001);
+    FirebaseFunctions.instanceFor(region: 'asia-southeast1')
+        .useFunctionsEmulator(host, 5001);
 
-    OrbitLogger.debug(
-      'ORBIT Firebase: LOCAL EMULATORS CONFIGURED',
-    );
+    _usingLocalFirebase = true;
 
-    OrbitLogger.debug(
-      'ORBIT App Check: LOCAL EMULATOR -> SKIPPED',
-    );
+    OrbitLogger.debug('ORBIT Firebase: LOCAL EMULATORS CONFIGURED');
+
+    OrbitLogger.debug('ORBIT App Check: LOCAL EMULATOR -> SKIPPED');
 
     OrbitLogger.debug('Auth: $host:9099');
     OrbitLogger.debug('Firestore: $host:8080');
     OrbitLogger.debug('Functions: $host:5001');
   } catch (error) {
-    OrbitLogger.debug(
-      'ORBIT Firebase: Configuration failed: $error',
-    );
+    OrbitLogger.debug('ORBIT Firebase: Configuration failed: $error');
 
     rethrow;
   }
@@ -178,15 +151,26 @@ class _OrbitAppState extends State<OrbitApp> {
   @override
   void initState() {
     super.initState();
+
     _messageListener = GlobalMessageListener(navigatorKey: _navigatorKey);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _messageListener.start();
+      if (!mounted) return;
+
+      _messageListener.start();
+
+      if (_usingLocalFirebase) {
+        PushDeviceService.instance.start();
+      }
     });
   }
 
   @override
   void dispose() {
     _messageListener.dispose();
+
+    PushDeviceService.instance.dispose();
+
     super.dispose();
   }
 
