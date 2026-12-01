@@ -1,13 +1,28 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // =========================================
+    // PRIVATE DEMO TESTER REGISTRY
+    // =========================================
+    match /orbitDemoTesters/{userId} {
+    allow read, write: if false;
+    }
+
+    function isDemoTester(userId) {
+      return exists(
+        /databases/$(database)/documents/orbitDemoTesters/$(userId)
+      ) && get(
+        /databases/$(database)/documents/orbitDemoTesters/$(userId)
+      ).data.enabled == true;
+    }
+
     function isOwner(userId) {
       return request.auth != null
         && request.auth.uid == userId
-        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && isDemoTester(userId);
     }
 
     // =========================================
@@ -227,10 +242,23 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // SERVER-ONLY GLOBAL AI BUDGET
+    match /orbitAiBudget/{id} {
+      allow read, write: if false;
+    }
+
     // =========================================
     // 5. SERVER-ONLY PUSH DEVICE REGISTRY
     // =========================================
     match /orbitPushDevices/{fid} {
+      allow read, write: if false;
+    }
+
+    match /orbitPushChallenges/{fid} {
+      allow read, write: if false;
+    }
+
+    match /orbitPushRateLimits/{id} {
       allow read, write: if false;
     }
   }

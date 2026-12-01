@@ -18,6 +18,7 @@ class PushDeviceService {
 
   StreamSubscription<User?>? _authSubscription;
   StreamSubscription<String>? _registrationSubscription;
+  StreamSubscription<RemoteMessage>? _verificationSubscription;
 
   Future<void> _tail = Future<void>.value();
 
@@ -52,11 +53,30 @@ class PushDeviceService {
   // ================================================
   // START DEVICE REGISTRATION LISTENERS
   // ================================================
-
   void start() {
     if (_started) return;
 
     _started = true;
+
+    _verificationSubscription = FirebaseMessaging.onMessage.listen((message) {
+      final data = message.data;
+
+      if (data['type'] != 'device_verification') return;
+
+      final user = _auth.currentUser;
+      final fid = data['fid'];
+      final nonce = data['nonce'];
+
+      if (user == null ||
+          !_isCurrentOwner(user.uid) ||
+          data['uid'] != user.uid ||
+          fid is! String ||
+          nonce is! String) {
+        return;
+      }
+
+      unawaited(_enqueue(() => _confirmChallenge(user.uid, fid, nonce)));
+    });
 
     // Listen before requesting FCM registration.
     _registrationSubscription = _messaging.onRegistered.listen(
@@ -112,10 +132,10 @@ class PushDeviceService {
   // ================================================
   // BACKEND DEVICE MANAGEMENT
   // ================================================
-
-  Future<void> _manageDevice({
+  Future<Map<String, dynamic>> _manageDevice({
     required String action,
     required String fid,
+    String? nonce,
   }) async {
     final functions = FirebaseFunctions.instanceFor(region: 'asia-southeast1');
 
@@ -124,13 +144,40 @@ class PushDeviceService {
       options: HttpsCallableOptions(timeout: const Duration(seconds: 15)),
     );
 
-    await callable.call({'action': action, 'fid': fid});
+    final result = await callable.call({
+      'action': action,
+      'fid': fid,
+      'nonce': ?nonce,
+    });
+
+    return Map<String, dynamic>.from(result.data as Map);
+  }
+
+  Future<void> _confirmChallenge(String uid, String fid, String nonce) async {
+    if (!_isCurrentOwner(uid)) return;
+
+    final prefs = await SharedPreferences.getInstance();
+
+    final currentFid = prefs.getString(_storageKey(uid));
+
+    if (currentFid != fid || !_isCurrentOwner(uid)) {
+      return;
+    }
+
+    final result = await _manageDevice(
+      action: 'verify',
+      fid: fid,
+      nonce: nonce,
+    );
+
+    if (result['verified'] == true && _isCurrentOwner(uid)) {
+      OrbitLogger.debug('ORBIT Push: Device verification successful.');
+    }
   }
 
   // ================================================
   // BIND DEVICE TO AUTHENTICATED PLAYER
   // ================================================
-
   Future<void> _bindDevice(String uid, String fid) async {
     if (!_isCurrentOwner(uid)) return;
 
@@ -157,15 +204,21 @@ class PushDeviceService {
 
     if (!_isCurrentOwner(uid)) return;
 
-    await _manageDevice(action: 'register', fid: fid);
+    final result = await _manageDevice(action: 'register', fid: fid);
 
-    OrbitLogger.debug('ORBIT Push: Device registered successfully.');
+    OrbitLogger.debug('ORBIT Push: Device verification requested.');
+
+    // The emulator simulates FCM challenge delivery.
+    final localChallenge = result['localChallenge'];
+
+    if (localChallenge is String && _isCurrentOwner(uid)) {
+      await _confirmChallenge(uid, fid, localChallenge);
+    }
   }
 
   // ================================================
   // LOGOUT & DEVICE REVOCATION
   // ================================================
-
   Future<void> signOut() async {
     final uid = _auth.currentUser?.uid;
 
@@ -220,13 +273,14 @@ class PushDeviceService {
   // ================================================
   // DISPOSE LISTENERS
   // ================================================
-
   void dispose() {
     unawaited(_authSubscription?.cancel());
     unawaited(_registrationSubscription?.cancel());
+    unawaited(_verificationSubscription?.cancel());
 
     _authSubscription = null;
     _registrationSubscription = null;
+    _verificationSubscription = null;
 
     _started = false;
   }

@@ -53,7 +53,7 @@ class _AuthGateState extends State<AuthGate> {
             'user-not-found',
             'invalid-credential',
           }.contains(code) ||
-          message.contains('INVALID_REFRESH_TOKEN');
+              message.contains('INVALID_REFRESH_TOKEN');
 
       if (invalidSession) {
         OrbitLogger.debug('ORBIT: Invalid session, signing out.');
@@ -94,20 +94,28 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         return FutureBuilder<_GatePage>(
+          key: ValueKey(user.uid),
           future: _pageFuture,
           builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return _loadingScreen();
+            }
+
             if (snapshot.hasError) {
-              OrbitLogger.debug('ORBIT GATE ERROR: ${snapshot.error}');
+              final error = snapshot.error;
+              OrbitLogger.debug('ORBIT GATE ERROR: $error');
+
+              if (error is FirebaseException &&
+                  error.plugin == 'cloud_firestore' &&
+                  error.code == 'permission-denied') {
+                return _privateBetaScreen();
+              }
 
               return _errorScreen('Unable to connect to your universe.', () {
                 setState(() {
                   _pageFuture = _checkPlayer(user);
                 });
               });
-            }
-
-            if (snapshot.connectionState != ConnectionState.done) {
-              return _loadingScreen();
             }
 
             switch (snapshot.data) {
@@ -131,6 +139,54 @@ class _AuthGateState extends State<AuthGate> {
 
   Widget _loadingScreen() {
     return const SplashScreen();
+  }
+
+  Widget _privateBetaScreen() {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0718),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_outline_rounded,
+                  color: Color(0xFFB8A1E3),
+                  size: 40,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "You're not on the list yet.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFD6C2FF),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'ORBIT is currently in private beta. '
+                      'Access is limited to invited testers. '
+                      'If you have an invitation, contact the demo admin.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFAA9BBC)),
+                ),
+                const SizedBox(height: 20),
+                TextButton(
+                  onPressed: () async {
+                    await PlayerAuthService.instance.logout();
+                  },
+                  child: const Text('Back to Sign In'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _errorScreen(String message, VoidCallback onRetry) {

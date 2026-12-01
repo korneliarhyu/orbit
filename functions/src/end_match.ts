@@ -2,12 +2,15 @@ import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "./app_check_config";
+import { demoTesterRef, assertDemoTesterSnapshot } from "./demo_access";
 import { isActiveRelationship } from "./relationship_state";
 
 export const endMatch = onCall(
   {
     region: "asia-southeast1",
     enforceAppCheck,
+    timeoutSeconds: 30,
+    maxInstances: 2,
   },
   async (request) => {
     const uid = request.auth?.uid;
@@ -36,7 +39,11 @@ export const endMatch = onCall(
     const matchRef = db.doc(`players/${uid}/matches/${npcId}`);
 
     return db.runTransaction(async (tx) => {
-      const match = await tx.get(matchRef);
+      const [match, tester] = await Promise.all([
+        tx.get(matchRef),
+        tx.get(demoTesterRef(db, uid)),
+      ]);
+      assertDemoTesterSnapshot(tester);
 
       if (!match.exists) {
         throw new HttpsError("not-found", "Match not found.");

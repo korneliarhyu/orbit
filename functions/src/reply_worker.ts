@@ -4,10 +4,13 @@ import { FieldValue, Timestamp, getFirestore, } from "firebase-admin/firestore";
 import { getFunctions } from "firebase-admin/functions";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { onTaskDispatched } from "firebase-functions/v2/tasks";
-import { HttpsError, onRequest, } from "firebase-functions/v2/https";
-import { processNpcReply } from "./reply_as_npc";
+
+import { HttpsError } from "firebase-functions/v2/https";
+
+import { processNpcReply, openaiKey, } from "./reply_as_npc";
 import { isActiveRelationship } from "./relationship_state";
 import { sendNpcNotification } from "./push_notifications";
+import { workerEnabled } from "./worker_config";
 
 // ==================================================
 // CONFIGURATION
@@ -24,17 +27,6 @@ interface ReplyJob {
   npcId: string;
   revision: number;
   messageId: string;
-}
-
-function workerEnabled(): boolean {
-  // Local-only rollout for Step 8.4B.
-  return (
-    process.env.ORBIT_BACKGROUND_WORKER === "true" &&
-    process.env.FUNCTIONS_EMULATOR === "true" &&
-    process.env.ORBIT_MOCK_NPC === "true" &&
-    !!process.env.FIRESTORE_EMULATOR_HOST &&
-    !!process.env.CLOUD_TASKS_EMULATOR_HOST
-  );
 }
 
 function initAdmin() {
@@ -121,12 +113,12 @@ export const enqueueNpcReply = onDocumentUpdated(
 // ==================================================
 // 2. BACKGROUND REPLY WORKER
 // ==================================================
-
 export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
   {
     region: REGION,
     invoker: "private",
     timeoutSeconds: 60,
+    secrets: [openaiKey],
 
     retryConfig: {
       maxAttempts: MAX_ATTEMPTS,
@@ -194,6 +186,19 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
       return;
     }
 
+    // Never process a reply before its debounce deadline.
+    const notBefore = snapshot.get("replyQueue.notBefore");
+
+    if (
+      notBefore instanceof Timestamp &&
+      notBefore.toMillis() > Date.now()
+    ) {
+      throw new HttpsError(
+        "unavailable",
+        "Reply job is not ready yet.",
+      );
+    }
+
     // Do not overwrite the status of a newer queue revision.
     const finishJob = async (
       status: string,
@@ -257,7 +262,7 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
               current.get("relationshipStatus"),
             )
           ) {
-            await sendNpcNotification(db, uid, npcId);
+            await sendNpcNotification(db, uid, npcId, messageId);
           }
         } catch (error) {
           console.warn("ORBIT Push: Notification failed", {
@@ -318,7 +323,6 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
 // ==================================================
 // 3. PERSISTENT QUEUE RECOVERY
 // ==================================================
-
 export const recoverNpcReplies = onSchedule(
   {
     schedule: "every 5 minutes",
@@ -327,7 +331,7 @@ export const recoverNpcReplies = onSchedule(
     maxInstances: 1,
   },
   async () => {
-    // Keep recovery local-only during development.
+    // Use the same guarded worker configuration as the task.
     if (!workerEnabled()) return;
 
     const app = initAdmin();
@@ -487,52 +491,5 @@ export const recoverNpcReplies = onSchedule(
       recovered,
       failed,
     });
-  },
-);
-
-// ==================================================
-// TEMPORARY LOCAL RECOVERY TEST ENDPOINT
-// REMOVE BEFORE PRODUCTION DEPLOYMENT
-// ==================================================
-export const debugRecoverNpcReplies = onRequest(
-  {
-    region: REGION,
-    timeoutSeconds: 60,
-    invoker: "private",
-  },
-  async (request, response) => {
-    // Never execute outside the local mock environment.
-    if (!workerEnabled()) {
-      response.status(403).json({
-        error: "Local mock worker is not enabled.",
-      });
-      return;
-    }
-
-    if (request.method !== "POST") {
-      response.status(405).send("Method not allowed");
-      return;
-    }
-
-    try {
-      console.log("ORBIT Recovery: Manual trigger started");
-
-      await recoverNpcReplies.run({
-        scheduleTime: new Date().toISOString(),
-      });
-
-      response.status(200).json({
-        success: true,
-      });
-    } catch (error) {
-      console.error("ORBIT Recovery: Manual trigger failed", error);
-
-      response.status(500).json({
-        success: false,
-        error: error instanceof Error
-          ? error.message
-          : "Unknown error",
-      });
-    }
   },
 );

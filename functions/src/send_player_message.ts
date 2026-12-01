@@ -1,4 +1,6 @@
-
+import { assertAiAccess } from "./ai_quota";
+import { demoTesterRef, assertDemoTesterSnapshot } from "./demo_access";
+import { workerEnabled } from "./worker_config";
 import { enforceAppCheck } from "./app_check_config";
 import { getApps, initializeApp } from "firebase-admin/app";
 import {
@@ -7,13 +9,11 @@ import {
   getFirestore,
 } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-
 import { isActiveRelationship } from "./relationship_state";
 
 // ==========================================
 // RATE LIMIT & QUEUE CONFIGURATION
 // ==========================================
-
 const MESSAGE_LIMIT = 5;
 const MESSAGE_WINDOW_MS = 60_000;
 const REPLY_DEBOUNCE_MS = 2_000;
@@ -25,11 +25,12 @@ const validId = (value: unknown): value is string =>
 // ==========================================
 // SEND PLAYER MESSAGE
 // ==========================================
-
 export const sendPlayerMessage = onCall(
   {
     region: "asia-southeast1",
     enforceAppCheck,
+    timeoutSeconds: 30,
+    maxInstances: 2,
   },
   async (request) => {
     const uid = request.auth?.uid;
@@ -68,6 +69,18 @@ export const sendPlayerMessage = onCall(
       );
     }
 
+    // ==========================================
+    // PRIVATE DEMO ACCESS PROTECTION
+    // ==========================================
+    assertAiAccess(uid);
+
+    if (!workerEnabled()) {
+      throw new HttpsError(
+        "unavailable",
+        "The messaging service is temporarily unavailable.",
+      );
+    }
+
     const messageText = text.trim();
 
     if (getApps().length === 0) initializeApp();
@@ -89,10 +102,13 @@ export const sendPlayerMessage = onCall(
 
     await db.runTransaction(async (tx) => {
       // All reads before writes
-      const [match, limitSnapshot] = await Promise.all([
+      const [match, limitSnapshot, tester] = await Promise.all([
         tx.get(matchRef),
         tx.get(limitRef),
+        tx.get(demoTesterRef(db, uid)),
       ]);
+
+      assertDemoTesterSnapshot(tester);
 
       // Validate conversation
       if (!match.exists) {
@@ -116,7 +132,6 @@ export const sendPlayerMessage = onCall(
       // ======================================
       // ROLLING WINDOW RATE LIMIT
       // ======================================
-
       const now = Date.now();
 
       const storedTimestamps: unknown =
@@ -155,7 +170,6 @@ export const sendPlayerMessage = onCall(
       // ======================================
       // CREATE PLAYER MESSAGE
       // ======================================
-
       tx.create(messageRef, {
         sender: "player",
         text: messageText,

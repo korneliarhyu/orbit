@@ -22,6 +22,11 @@ import 'core/services/push_device_service.dart';
 
 bool _usingLocalFirebase = false;
 
+const bool _enableCloudPush = bool.fromEnvironment(
+  'ORBIT_ENABLE_CLOUD_PUSH',
+  defaultValue: false,
+);
+
 // ==================================================
 // ORBIT - MAIN
 // ==================================================
@@ -159,8 +164,18 @@ class _OrbitAppState extends State<OrbitApp> {
 
       _messageListener.start();
 
-      if (_usingLocalFirebase) {
+      final cloudPushEnabled =
+          _enableCloudPush &&
+          kReleaseMode &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android;
+
+      if (_usingLocalFirebase || cloudPushEnabled) {
         PushDeviceService.instance.start();
+
+        OrbitLogger.debug(
+          'ORBIT Push: ${_usingLocalFirebase ? "LOCAL" : "CLOUD"} MODE',
+        );
       }
     });
   }

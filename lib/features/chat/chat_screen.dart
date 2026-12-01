@@ -133,7 +133,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
       _showChatNotice(
         'Your messages are saved. '
-        'Your companion could not reply right now.',
+            'Your companion could not reply right now.',
       );
     });
   }
@@ -216,18 +216,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // Run only after the visible conversation has been built.
   void _queueReadTracking(
-    List<QueryDocumentSnapshot<Map<String, dynamic>>> documents, {
-    required bool markFirstMessage,
-  }) {
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> documents, {
+        required bool markFirstMessage,
+      }) {
     final now = DateTime.now();
     final unread = documents
         .where(
           (doc) =>
-              !doc.metadata.hasPendingWrites &&
-              !_readWrites.contains(doc.id) &&
-              !_markedRead.contains(doc.id) &&
-              MessageReadStatus.isUnread(doc.data(), now: now),
-        )
+      !doc.metadata.hasPendingWrites &&
+          !_readWrites.contains(doc.id) &&
+          !_markedRead.contains(doc.id) &&
+          MessageReadStatus.isUnread(doc.data(), now: now),
+    )
         .toList();
     if (unread.isEmpty &&
         (!markFirstMessage || _openingMatch || _openedMatch)) {
@@ -356,7 +356,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
           content: const Text(
             'This conversation will end. '
-            'You can still read the chat history.',
+                'You can still read the chat history.',
             style: TextStyle(color: AppColors.textSecondary),
           ),
           actions: [
@@ -385,9 +385,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       await NpcChatService.instance.endMatch(widget.npcId);
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Connection ended.')));
 
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Connection ended.')));
@@ -420,7 +417,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       delay.isNegative
           ? Duration.zero
           : delay + const Duration(milliseconds: 30),
-      () {
+          () {
         _nextReveal = null;
 
         if (mounted) {
@@ -469,7 +466,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (snapshot.hasError) {
           return _status(
             'Cannot load this match. '
-            'Check your connection.',
+                'Check your connection.',
           );
         }
 
@@ -606,12 +603,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildHeader(
-    String name,
-    String subtitle, {
-    int? avatarIndex,
-    String? intimacyLabel,
-    bool ended = false,
-  }) {
+      String name,
+      String subtitle, {
+        int? avatarIndex,
+        String? intimacyLabel,
+        bool ended = false,
+      }) {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xs,
@@ -760,8 +757,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
         final queueIsPending =
             queue is Map &&
-            queue['status'] == 'queued' &&
-            queue['revision'] != queue['finishedRevision'];
+                queue['status'] == 'queued' &&
+                queue['revision'] != queue['finishedRevision'];
 
         final lockExpiresAt = lock is Map ? lock['expiresAt'] : null;
 
@@ -848,10 +845,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         // Show typing while backend processes read messages.
         final reactiveTyping =
             upcomingNpcReveal == null &&
-            queueIsPending &&
-            lockExpiry != null &&
-            lockExpiry.isAfter(now) &&
-            hasPendingReadMessage;
+                queueIsPending &&
+                lockExpiry != null &&
+                lockExpiry.isAfter(now) &&
+                hasPendingReadMessage;
 
         final showTyping = !ended && (reactiveTyping || scheduledTyping);
 
@@ -864,7 +861,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _queueReadTracking(
           documents,
           markFirstMessage:
-              npc['npcStarts'] == true &&
+          npc['npcStarts'] == true &&
               first != null &&
               first.isNotEmpty &&
               npc['opened'] != true,
@@ -884,11 +881,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // MESSAGE LIST WITH DATE SEPARATORS
   // ====================================================
   Widget _messageList(
-    List<_ChatEntry> entries, {
-    required String companionName,
-    int? avatarIndex,
-    String? typingName,
-  }) {
+      List<_ChatEntry> entries, {
+        required String companionName,
+        int? avatarIndex,
+        String? typingName,
+      }) {
     if (entries.isEmpty && typingName == null) {
       return _status("It's a match! Say hello 💜");
     }
@@ -914,7 +911,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
         final showDate =
             entry.at != null &&
-            (previous?.at == null || !_sameDay(previous!.at!, entry.at!));
+                (previous?.at == null || !_sameDay(previous!.at!, entry.at!));
 
         return Column(
           children: [
@@ -997,10 +994,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // LUNAR LAVENDER MESSAGE BUBBLES
   // ====================================================
   Widget _buildMessageBubble(
-    _ChatEntry message, {
-    required String companionName,
-    int? avatarIndex,
-  }) {
+      _ChatEntry message, {
+        required String companionName,
+        int? avatarIndex,
+      }) {
     final mine = message.isMine;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxBubbleWidth = screenWidth * (mine ? 0.76 : 0.68);
@@ -1203,29 +1200,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     onPressed: _sending
                         ? null
                         : () {
-                            final selection = _controller.selection;
+                      final selection = _controller.selection;
 
-                            final text = _controller.text;
+                      final text = _controller.text;
 
-                            final start = selection.isValid
-                                ? selection.start
-                                : text.length;
+                      final start = selection.isValid
+                          ? selection.start
+                          : text.length;
 
-                            final end = selection.isValid
-                                ? selection.end
-                                : text.length;
+                      final end = selection.isValid
+                          ? selection.end
+                          : text.length;
 
-                            const emoji = '💜';
+                      const emoji = '💜';
 
-                            _controller.value = TextEditingValue(
-                              text: text.replaceRange(start, end, emoji),
-                              selection: TextSelection.collapsed(
-                                offset: start + emoji.length,
-                              ),
-                            );
+                      _controller.value = TextEditingValue(
+                        text: text.replaceRange(start, end, emoji),
+                        selection: TextSelection.collapsed(
+                          offset: start + emoji.length,
+                        ),
+                      );
 
-                            setState(() {});
-                          },
+                      setState(() {});
+                    },
                     icon: const Icon(
                       Icons.sentiment_satisfied_alt_outlined,
                       color: AppColors.textSecondary,
@@ -1296,7 +1293,7 @@ Widget _endedChatBanner(bool endedByNpc) {
     child: Text(
       endedByNpc
           ? 'This character decided to end '
-                'the connection.'
+          'the connection.'
           : 'You ended this connection.',
       textAlign: TextAlign.center,
       style: AppTextStyles.body.copyWith(color: AppColors.primary),
