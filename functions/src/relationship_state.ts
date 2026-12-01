@@ -3,15 +3,10 @@ export type BoundarySignal =
   | "warning"
   | "repeated_violation";
 
-export interface BoundaryState {
+interface BoundaryState {
   warnings: number;
   calmExchanges: number;
 }
-
-export const initialBoundaryState: BoundaryState = {
-  warnings: 0,
-  calmExchanges: 0,
-};
 
 export function isActiveRelationship(status: unknown): boolean {
   return status == null || status === "active";

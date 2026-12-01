@@ -5,7 +5,9 @@ export function demoTesterRef(db: Firestore, uid: string) {
   return db.collection("orbitDemoTesters").doc(uid);
 }
 
-export function isEnabledTester(snapshot: DocumentSnapshot): boolean {
+function isEnabledTester(
+  snapshot: DocumentSnapshot
+): boolean {
   return snapshot.exists && snapshot.get("enabled") === true;
 }
 

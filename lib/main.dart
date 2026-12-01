@@ -9,8 +9,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:device_info_plus/device_info_plus.dart';
-
 import 'firebase_options.dart';
 import 'features/auth/auth_gate.dart';
 
@@ -20,7 +18,12 @@ import 'core/services/global_message_listener.dart';
 import 'core/utils/orbit_logger.dart';
 import 'core/services/push_device_service.dart';
 
-bool _usingLocalFirebase = false;
+const String _firebaseEnvironment = String.fromEnvironment(
+  'ORBIT_FIREBASE_ENV',
+  defaultValue: '',
+);
+
+const bool _usingLocalFirebase = kDebugMode && _firebaseEnvironment == 'local';
 
 const bool _enableCloudPush = bool.fromEnvironment(
   'ORBIT_ENABLE_CLOUD_PUSH',
@@ -54,7 +57,7 @@ Future<void> configureAppCheck() async {
   }
 
   if (kDebugMode) {
-    // Development on physical Android devices only.
+    // Cloud debugging requires a registered App Check debug token.
     await FirebaseAppCheck.instance.activate(
       providerAndroid: const AndroidDebugProvider(),
     );
@@ -74,69 +77,39 @@ Future<void> configureAppCheck() async {
 // AUTOMATIC FIREBASE CONFIGURATION
 // ==================================================
 Future<void> configureFirebase() async {
-  // Release and profile builds always use Firebase Cloud.
-  if (!kDebugMode) {
-    OrbitLogger.debug('ORBIT Firebase: RELEASE/PROFILE -> CLOUD');
-
-    await configureAppCheck();
-    return;
+  // Make debug environment selection explicit to avoid accidental cloud use.
+  if (kDebugMode &&
+      _firebaseEnvironment != 'local' &&
+      _firebaseEnvironment != 'cloud') {
+    throw StateError(
+      'Select ORBIT_FIREBASE_ENV=local or cloud for debug builds.',
+    );
   }
 
-  // This configuration targets Android devices.
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-    OrbitLogger.debug('ORBIT Firebase: NON-ANDROID -> CLOUD');
-    return;
+  // Local Firebase is never allowed in profile or release builds.
+  if (!kDebugMode &&
+      _firebaseEnvironment.isNotEmpty &&
+      _firebaseEnvironment != 'cloud') {
+    throw StateError('Profile and release builds require Firebase Cloud.');
   }
 
-  try {
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-
-    final bool isPhysicalDevice = androidInfo.isPhysicalDevice;
-
-    OrbitLogger.debug('ORBIT Device: ${androidInfo.model}');
-
-    // ================================================
-    // PHYSICAL ANDROID DEVICE
-    // ================================================
-    if (isPhysicalDevice) {
-      OrbitLogger.debug('ORBIT Firebase: PHYSICAL DEVICE -> CLOUD');
-
-      await configureAppCheck();
-      return;
+  if (_usingLocalFirebase) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      throw UnsupportedError('Local mode targets the Android emulator.');
     }
 
-    // ================================================
-    // ANDROID EMULATOR
-    // ================================================
-    OrbitLogger.debug('ORBIT Firebase: ANDROID EMULATOR -> LOCAL');
-
-    const String host = '10.0.2.2';
-
-    // Firebase Authentication Emulator
+    const host = '10.0.2.2';
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-
-    // Cloud Firestore Emulator
     FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-
-    // Cloud Functions Emulator
     FirebaseFunctions.instanceFor(region: 'asia-southeast1')
         .useFunctionsEmulator(host, 5001);
 
-    _usingLocalFirebase = true;
-
-    OrbitLogger.debug('ORBIT Firebase: LOCAL EMULATORS CONFIGURED');
-
-    OrbitLogger.debug('ORBIT App Check: LOCAL EMULATOR -> SKIPPED');
-
-    OrbitLogger.debug('Auth: $host:9099');
-    OrbitLogger.debug('Firestore: $host:8080');
-    OrbitLogger.debug('Functions: $host:5001');
-  } catch (error) {
-    OrbitLogger.debug('ORBIT Firebase: Configuration failed: $error');
-
-    rethrow;
+    OrbitLogger.debug('ORBIT Firebase: LOCAL');
+    return;
   }
+
+  OrbitLogger.debug('ORBIT Firebase: CLOUD');
+  await configureAppCheck();
 }
 
 // ==================================================

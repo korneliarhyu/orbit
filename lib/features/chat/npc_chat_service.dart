@@ -63,13 +63,6 @@ class NpcChatService {
     return messagesRef(npcId).orderBy('createdAt').snapshots();
   }
 
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchLastMessage(String npcId) {
-    return messagesRef(npcId)
-        .orderBy('createdAt', descending: true)
-        .limit(1)
-        .snapshots();
-  }
-
   // ====================================================
   // SEND PLAYER MESSAGE
   // ====================================================

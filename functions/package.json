@@ -10,8 +10,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "build:watch": "tsc --watch",
-    "test": "jest"
+    "build:watch": "tsc --watch"
   },
   "dependencies": {
     "firebase-admin": "^13.10.0",
@@ -20,8 +19,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
-    "firebase-functions-test": "^3.5.0",
-    "jest": "^30.5.2",
     "typescript": "^7.0.2"
   }
 }

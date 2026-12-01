@@ -1,5 +1,5 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { getApps, initializeApp } from "firebase-admin/app";
+import { initAdmin } from "./firebase_admin";
 import { FieldValue, Timestamp, getFirestore, } from "firebase-admin/firestore";
 import { getFunctions } from "firebase-admin/functions";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
@@ -11,6 +11,7 @@ import { processNpcReply, openaiKey, } from "./reply_as_npc";
 import { isActiveRelationship } from "./relationship_state";
 import { sendNpcNotification } from "./push_notifications";
 import { workerEnabled } from "./worker_config";
+import { validId } from "./request_validation";
 
 // ==================================================
 // CONFIGURATION
@@ -29,18 +30,9 @@ interface ReplyJob {
   messageId: string;
 }
 
-function initAdmin() {
-  const defaultApp = getApps().find(
-    (app) => app.name === "[DEFAULT]"
-  );
-
-  return defaultApp ?? initializeApp();
-}
-
 // ==================================================
 // 1. FIRESTORE QUEUE TRIGGER
 // ==================================================
-
 export const enqueueNpcReply = onDocumentUpdated(
   {
     document: "players/{uid}/matches/{npcId}",
@@ -138,10 +130,6 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
 
     const { uid, npcId, revision, messageId } =
       request.data;
-
-    const validId = (value: unknown): value is string =>
-      typeof value === "string" &&
-      /^[A-Za-z0-9_-]{1,140}$/.test(value);
 
     if (
       !validId(uid) ||
@@ -401,8 +389,7 @@ export const recoverNpcReplies = onSchedule(
             if (
               !Number.isSafeInteger(revision) ||
               revision < 1 ||
-              typeof messageId !== "string" ||
-              !/^[A-Za-z0-9_-]{1,140}$/.test(messageId)
+              !validId(messageId)
             ) {
               tx.update(candidate.ref, {
                 "replyQueue.recoveryAfter":

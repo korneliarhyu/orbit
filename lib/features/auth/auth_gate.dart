@@ -53,7 +53,7 @@ class _AuthGateState extends State<AuthGate> {
             'user-not-found',
             'invalid-credential',
           }.contains(code) ||
-              message.contains('INVALID_REFRESH_TOKEN');
+          message.contains('INVALID_REFRESH_TOKEN');
 
       if (invalidSession) {
         OrbitLogger.debug('ORBIT: Invalid session, signing out.');
@@ -169,8 +169,8 @@ class _AuthGateState extends State<AuthGate> {
                 const SizedBox(height: 8),
                 const Text(
                   'ORBIT is currently in private beta. '
-                      'Access is limited to invited testers. '
-                      'If you have an invitation, contact the demo admin.',
+                  'Access is limited to invited testers. '
+                  'If you have an invitation, contact the demo admin.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0xFFAA9BBC)),
                 ),

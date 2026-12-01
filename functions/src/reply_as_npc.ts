@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { getApps, initializeApp } from "firebase-admin/app";
+import { initAdmin } from "./firebase_admin";
 import {
   FieldValue,
   Timestamp,
   getFirestore,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
-// import { onCall, HttpsError } from "firebase-functions/v2/https";
+
 import { HttpsError } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import OpenAI from "openai";
 import { reserveAiRequest, releaseAiRequest, assertAiAccess } from "./ai_quota";
 import { demoTesterRef, assertDemoTesterSnapshot, assertDemoTester } from "./demo_access";
-// import { enforceAppCheck } from "./app_check_config";
+
 
 import { calculateIntimacy, initialIntimacy } from "./intimacy";
 import {
@@ -25,7 +25,6 @@ import {
 // 1. CONSTANTS & TYPES
 // ------------------------------------------------------------
 export const openaiKey = defineSecret("OPENAI_API_KEY");
-// const REGION = "asia-southeast1";
 const MODEL = "gpt-4.1-mini";
 const ROOM_LOCK_MS = 65_000;
 const HISTORY_LIMIT = 40;
@@ -44,9 +43,6 @@ type GeneratedReply = { bubbles: string[]; signal: BoundarySignal };
 const clean = (value: unknown, max = 500): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
-// const validId = (value: unknown): value is string =>
-//   typeof value === "string" && /^[A-Za-z0-9_-]{1,140}$/.test(value);
-
 function stage(score: number): string {
   if (score >= 80) return "Deep Bond";
   if (score >= 60) return "Close";
@@ -58,7 +54,6 @@ function stage(score: number): string {
 // ------------------------------------------------------------
 // 2. EXPLICIT PLAYER UNMATCH (DETERMINISTIC, NO AI NEEDED)
 // ------------------------------------------------------------
-
 function isExplicitEndRequest(text: string): boolean {
   const clauses = text.toLowerCase().split(/[\n,;.!?]+/);
 
@@ -78,7 +73,6 @@ function isExplicitEndRequest(text: string): boolean {
 // ------------------------------------------------------------
 // 3. NPC PROMPT & CONVERSATION CONTEXT
 // ------------------------------------------------------------
-
 const ARCHETYPE_VOICE: Record<string, string> = {
   golden_retriever: "Warm, expressive, openly interested; light enthusiasm, not clingy or constantly praising.",
   black_cat: "Reserved, concise, dry humor; affection shows through small attentive details, never deliberate cruelty or mind games.",
@@ -214,7 +208,6 @@ function buildHistory(
 // ------------------------------------------------------------
 // 4. OPENAI: STRUCTURED NPC REPLY
 // ------------------------------------------------------------
-
 async function generateNpcReply(
   instructions: string,
   history: ChatInput[],
@@ -305,8 +298,7 @@ export async function processNpcReply(
   messageId: string,
 ) {
   assertAiAccess(uid);
-  if (getApps().length === 0) initializeApp();
-  const db = getFirestore();
+  const db = getFirestore(initAdmin());
   const testerRef = demoTesterRef(db, uid);
   const matchRef = db.doc(`players/${uid}/matches/${npcId}`);
   const messagesRef = matchRef.collection("messages");

@@ -2,7 +2,7 @@ import { assertAiAccess } from "./ai_quota";
 import { demoTesterRef, assertDemoTesterSnapshot } from "./demo_access";
 import { workerEnabled } from "./worker_config";
 import { enforceAppCheck } from "./app_check_config";
-import { getApps, initializeApp } from "firebase-admin/app";
+import { initAdmin } from "./firebase_admin";
 import {
   FieldValue,
   Timestamp,
@@ -10,6 +10,10 @@ import {
 } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { isActiveRelationship } from "./relationship_state";
+import {
+  requirePlayerUid,
+  validId,
+} from "./request_validation";
 
 // ==========================================
 // RATE LIMIT & QUEUE CONFIGURATION
@@ -17,10 +21,6 @@ import { isActiveRelationship } from "./relationship_state";
 const MESSAGE_LIMIT = 5;
 const MESSAGE_WINDOW_MS = 60_000;
 const REPLY_DEBOUNCE_MS = 2_000;
-
-const validId = (value: unknown): value is string =>
-  typeof value === "string" &&
-  /^[A-Za-z0-9_-]{1,140}$/.test(value);
 
 // ==========================================
 // SEND PLAYER MESSAGE
@@ -33,7 +33,7 @@ export const sendPlayerMessage = onCall(
     maxInstances: 2,
   },
   async (request) => {
-    const uid = request.auth?.uid;
+    const uid = requirePlayerUid(request.auth);
     const npcId: unknown = request.data?.npcId;
     const text: unknown = request.data?.text;
 
@@ -83,9 +83,7 @@ export const sendPlayerMessage = onCall(
 
     const messageText = text.trim();
 
-    if (getApps().length === 0) initializeApp();
-
-    const db = getFirestore();
+    const db = getFirestore(initAdmin());
 
     const matchRef = db.doc(
       `players/${uid}/matches/${npcId}`,

@@ -1,22 +1,12 @@
 import { randomBytes, createHash } from "node:crypto";
-import {
-  applicationDefault,
-  getApps,
-  initializeApp,
-} from "firebase-admin/app";
-import {
-  FieldValue,
-  Timestamp,
-  getFirestore,
-} from "firebase-admin/firestore";
-import {
-  onCall,
-  HttpsError,
-} from "firebase-functions/v2/https";
-
+import { applicationDefault } from "firebase-admin/app";
+import { initAdmin } from "./firebase_admin";
+import { FieldValue, Timestamp, getFirestore, } from "firebase-admin/firestore";
+import { onCall, HttpsError, } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "./app_check_config";
 import { demoTesterRef, assertDemoTesterSnapshot, assertDemoTester } from "./demo_access";
 import { isEmulatorEnvironment } from "./worker_config";
+import { requirePlayerUid } from "./request_validation";
 
 // ==================================================
 // ORBIT PUSH DEVICE VERIFICATION
@@ -104,7 +94,7 @@ export const managePushDevice = onCall(
       process.env.ORBIT_PUSH_REGISTRATION_ENABLED === "true" &&
       enforceAppCheck.value() === true;
 
-    const uid = request.auth?.uid;
+    const uid = requirePlayerUid(request.auth);
 
     if (!uid) {
       throw new HttpsError(
@@ -154,9 +144,7 @@ export const managePushDevice = onCall(
       );
     }
 
-    const app =
-      getApps().find((app) => app.name === "[DEFAULT]") ??
-      initializeApp();
+    const app = initAdmin();
 
     const db = getFirestore(app);
 

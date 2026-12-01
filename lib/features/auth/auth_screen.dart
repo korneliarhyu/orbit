@@ -145,7 +145,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Widget _brandHeader() => const Column(
     children: [
-      OrbitLogo(wordmark: true, size: 204, height: 72),
+      OrbitLogo(size: 204, height: 72),
       SizedBox(height: AppSpacing.sm),
       Text(
         'A world that remembers you.',

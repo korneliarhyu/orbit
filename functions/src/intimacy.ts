@@ -16,7 +16,7 @@ export const initialIntimacy: IntimacyState = {
   lastActiveDay: null,
 };
 
-export function getIntimacyLevel(score: number): number {
+function getIntimacyLevel(score: number): number {
   if (score >= 80) return 5;
   if (score >= 60) return 4;
   if (score >= 40) return 3;

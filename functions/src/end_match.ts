@@ -1,9 +1,10 @@
-import { getApps, initializeApp } from "firebase-admin/app";
+import { initAdmin } from "./firebase_admin";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { enforceAppCheck } from "./app_check_config";
 import { demoTesterRef, assertDemoTesterSnapshot } from "./demo_access";
 import { isActiveRelationship } from "./relationship_state";
+import { requirePlayerUid, validId, } from "./request_validation";
 
 export const endMatch = onCall(
   {
@@ -13,29 +14,18 @@ export const endMatch = onCall(
     maxInstances: 2,
   },
   async (request) => {
-    const uid = request.auth?.uid;
+    const uid = requirePlayerUid(request.auth);
     const npcId: unknown = request.data?.npcId;
 
-    if (!uid) {
-      throw new HttpsError("unauthenticated", "Sign in first.");
-    }
-    if (request.auth?.token.firebase?.sign_in_provider === "anonymous") {
+    if (!validId(npcId)) {
       throw new HttpsError(
-        "permission-denied",
-        "Anonymous accounts are not supported.",
+        "invalid-argument",
+        "Invalid NPC ID.",
       );
     }
 
-    if (
-      typeof npcId !== "string" ||
-      !/^[A-Za-z0-9_-]{1,140}$/.test(npcId)
-    ) {
-      throw new HttpsError("invalid-argument", "Invalid NPC ID.");
-    }
+   const db = getFirestore(initAdmin());
 
-    if (getApps().length === 0) initializeApp();
-
-    const db = getFirestore();
     const matchRef = db.doc(`players/${uid}/matches/${npcId}`);
 
     return db.runTransaction(async (tx) => {

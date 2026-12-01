@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildHeader() {
     return Row(
       children: [
-        const OrbitLogo(wordmark: true, size: 80),
+        const OrbitLogo(size: 80),
         const SizedBox(width: AppSpacing.md),
         Expanded(child: _buildSearchBar()),
       ],

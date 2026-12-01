@@ -501,7 +501,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             const SizedBox(width: AppSpacing.xs),
           ],
           const OrbitLogo(
-            wordmark: true,
             size: 110,
             height: 44,
             alignment: Alignment.centerLeft,
