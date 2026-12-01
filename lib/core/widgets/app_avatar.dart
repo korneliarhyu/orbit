@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../../features/npc/npc_avatar_widget.dart';
 
-/// Shared circular avatar for ORBIT.
-///
-/// [portraitScale] controls how zoomed-in the whole NPC portrait appears.
-/// All circular avatars use the same default crop.
 class OrbitAvatar extends StatelessWidget {
   const OrbitAvatar({
     super.key,
@@ -15,7 +11,6 @@ class OrbitAvatar extends StatelessWidget {
     this.name,
     this.imageUrl,
     this.avatarIndex,
-    this.isOnline = false,
     this.highlighted = false,
     this.portraitScale = 1.38,
     this.fallbackAsset,
@@ -27,7 +22,6 @@ class OrbitAvatar extends StatelessWidget {
   final String? name;
   final String? imageUrl;
   final int? avatarIndex;
-  final bool isOnline;
   final bool highlighted;
   final double portraitScale;
   final String? fallbackAsset;
@@ -145,20 +139,6 @@ class OrbitAvatar extends StatelessWidget {
                   : _fallbackImage(innerSize),
             ),
           ),
-          if (isOnline)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: AppColors.success,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.background, width: 2),
-                ),
-              ),
-            ),
         ],
       ),
     );

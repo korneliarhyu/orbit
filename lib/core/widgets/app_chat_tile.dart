@@ -15,9 +15,6 @@ class OrbitChatTile extends StatelessWidget {
     required this.time,
     this.unreadCount = 0,
     this.receipt,
-    this.isOnline = false,
-    this.isGroup = false,
-    this.avatarColor = AppColors.primary,
     this.avatarIndex,
     this.isFavorite = false,
     this.onToggleFavorite,
@@ -27,8 +24,7 @@ class OrbitChatTile extends StatelessWidget {
   final String name, message, time;
   final int unreadCount;
   final OrbitMessageReceipt? receipt;
-  final bool isOnline, isGroup, isFavorite;
-  final Color avatarColor;
+  final bool isFavorite;
   final int? avatarIndex;
   final VoidCallback? onToggleFavorite, onTap;
 
@@ -45,23 +41,12 @@ class OrbitChatTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (isGroup)
-                CircleAvatar(
-                  radius: 29,
-                  backgroundColor: avatarColor,
-                  child: const Icon(
-                    Icons.groups_rounded,
-                    color: AppColors.onPrimary,
-                  ),
-                )
-              else
-                OrbitAvatar(
-                  name: name,
-                  radius: 29,
-                  avatarIndex: avatarIndex,
-                  highlighted: unread,
-                  isOnline: isOnline,
-                ),
+              OrbitAvatar(
+                name: name,
+                radius: 29,
+                avatarIndex: avatarIndex,
+                highlighted: unread,
+              ),
               const SizedBox(width: AppSpacing.avatarGap),
               Expanded(
                 child: Column(

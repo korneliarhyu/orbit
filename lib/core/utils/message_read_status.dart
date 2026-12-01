@@ -10,11 +10,4 @@ class MessageReadStatus {
         MessageVisibility.isVisible(message, now: now) &&
         message['playerReadAt'] is! Timestamp;
   }
-
-  static int countUnread(
-    Iterable<Map<String, dynamic>> messages, {
-    required DateTime now,
-  }) {
-    return messages.where((message) => isUnread(message, now: now)).length;
-  }
 }

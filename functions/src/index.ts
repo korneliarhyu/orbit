@@ -1,6 +1,15 @@
-// NPC Messaging
+// NPC MESSAGING
 export { sendPlayerMessage } from "./send_player_message";
-export { replyAsNpc } from "./reply_as_npc";
 
-// Relationship Management
+// RELATIONSHIP MANAGEMENT
 export { endMatch } from "./end_match";
+
+// BACKGROUND AI PROCESSING & QUEUE RECOVERY
+export {
+  enqueueNpcReply,
+  processNpcReplyTask,
+  recoverNpcReplies,
+} from "./reply_worker";
+
+// PUSH NOTIFICATION MANAGEMENT
+export { managePushDevice } from "./push_devices";

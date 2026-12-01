@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 
 import 'firebase_options.dart';
 import 'features/auth/auth_gate.dart';
@@ -14,6 +15,20 @@ import 'features/auth/auth_gate.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
 import 'core/services/global_message_listener.dart';
+import 'core/utils/orbit_logger.dart';
+import 'core/services/push_device_service.dart';
+
+const String _firebaseEnvironment = String.fromEnvironment(
+  'ORBIT_FIREBASE_ENV',
+  defaultValue: '',
+);
+
+const bool _usingLocalFirebase = kDebugMode && _firebaseEnvironment == 'local';
+
+const bool _enableCloudPush = bool.fromEnvironment(
+  'ORBIT_ENABLE_CLOUD_PUSH',
+  defaultValue: false,
+);
 
 // ==================================================
 // ORBIT - MAIN
@@ -24,86 +39,77 @@ Future<void> main() async {
   // 1. Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // 2. Detect device and configure Firebase
+  // 2. Configure Firebase and App Check
   await configureFirebase();
 
-  // 4. Launch ORBIT
+  // 3. Launch ORBIT
   runApp(const OrbitApp());
+}
+
+// ==================================================
+// FIREBASE APP CHECK
+// ==================================================
+Future<void> configureAppCheck() async {
+  // Android is currently ORBIT's supported target.
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    OrbitLogger.debug('ORBIT App Check: UNSUPPORTED PLATFORM -> SKIPPED');
+    return;
+  }
+
+  if (kDebugMode) {
+    // Cloud debugging requires a registered App Check debug token.
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidDebugProvider(),
+    );
+
+    OrbitLogger.debug('ORBIT App Check: DEBUG PROVIDER');
+  } else {
+    // Profile and release builds use real attestation.
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidPlayIntegrityProvider(),
+    );
+
+    OrbitLogger.debug('ORBIT App Check: PLAY INTEGRITY');
+  }
 }
 
 // ==================================================
 // AUTOMATIC FIREBASE CONFIGURATION
 // ==================================================
 Future<void> configureFirebase() async {
-  // Release mode always uses Firebase Cloud.
-  if (!kDebugMode) {
-    debugPrint('ORBIT Firebase: RELEASE -> CLOUD');
-    return;
+  // Make debug environment selection explicit to avoid accidental cloud use.
+  if (kDebugMode &&
+      _firebaseEnvironment != 'local' &&
+      _firebaseEnvironment != 'cloud') {
+    throw StateError(
+      'Select ORBIT_FIREBASE_ENV=local or cloud for debug builds.',
+    );
   }
 
-  // This configuration targets Android devices.
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-    debugPrint('ORBIT Firebase: NON-ANDROID -> CLOUD');
-    return;
+  // Local Firebase is never allowed in profile or release builds.
+  if (!kDebugMode &&
+      _firebaseEnvironment.isNotEmpty &&
+      _firebaseEnvironment != 'cloud') {
+    throw StateError('Profile and release builds require Firebase Cloud.');
   }
 
-  try {
-    // Detect the Android device type.
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-
-    final bool isPhysicalDevice = androidInfo.isPhysicalDevice;
-
-    debugPrint('ORBIT Device: ${androidInfo.model}');
-
-    // ================================================
-    // PHYSICAL ANDROID DEVICE
-    // USB DEBUGGING / WIRELESS DEBUGGING
-    // ================================================
-    if (isPhysicalDevice) {
-      debugPrint('ORBIT Firebase: PHYSICAL DEVICE -> CLOUD');
-
-      // No emulator configuration needed.
-      // Firebase uses its default cloud endpoints.
-      return;
+  if (_usingLocalFirebase) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      throw UnsupportedError('Local mode targets the Android emulator.');
     }
 
-    // ================================================
-    // ANDROID EMULATOR
-    // ================================================
-    debugPrint('ORBIT Firebase: ANDROID EMULATOR -> LOCAL');
-
-    // Android Emulator accesses the host PC
-    // using 10.0.2.2.
-    const String host = '10.0.2.2';
-
-    // Firebase Authentication Emulator
+    const host = '10.0.2.2';
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-
-    // Cloud Firestore Emulator
     FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-
-    // Cloud Functions Emulator
     FirebaseFunctions.instanceFor(region: 'asia-southeast1')
         .useFunctionsEmulator(host, 5001);
 
-    debugPrint('ORBIT Firebase: LOCAL EMULATORS CONFIGURED');
-
-    debugPrint('Auth: $host:9099');
-
-    debugPrint('Firestore: $host:8080');
-
-    debugPrint('Functions: $host:5001');
-  } catch (error) {
-    debugPrint(
-      'ORBIT Firebase: Device detection/config '
-      'failed: $error',
-    );
-
-    // Do not silently switch endpoints after a
-    // partial Firebase emulator configuration.
-    rethrow;
+    OrbitLogger.debug('ORBIT Firebase: LOCAL');
+    return;
   }
+
+  OrbitLogger.debug('ORBIT Firebase: CLOUD');
+  await configureAppCheck();
 }
 
 // ==================================================
@@ -123,15 +129,36 @@ class _OrbitAppState extends State<OrbitApp> {
   @override
   void initState() {
     super.initState();
+
     _messageListener = GlobalMessageListener(navigatorKey: _navigatorKey);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _messageListener.start();
+      if (!mounted) return;
+
+      _messageListener.start();
+
+      final cloudPushEnabled =
+          _enableCloudPush &&
+          kReleaseMode &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android;
+
+      if (_usingLocalFirebase || cloudPushEnabled) {
+        PushDeviceService.instance.start();
+
+        OrbitLogger.debug(
+          'ORBIT Push: ${_usingLocalFirebase ? "LOCAL" : "CLOUD"} MODE',
+        );
+      }
     });
   }
 
   @override
   void dispose() {
     _messageListener.dispose();
+
+    PushDeviceService.instance.dispose();
+
     super.dispose();
   }
 

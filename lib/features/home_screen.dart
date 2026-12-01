@@ -13,6 +13,8 @@ import '../core/utils/message_visibility.dart';
 import '../core/widgets/app_avatar.dart';
 import '../core/widgets/app_chat_tile.dart';
 import '../core/widgets/orbit_logo.dart';
+import '../core/services/push_navigation_service.dart';
+import '../core/services/active_conversation_tracker.dart';
 
 import 'chat/chat_screen.dart';
 import 'chat/npc_chat_service.dart';
@@ -23,7 +25,6 @@ import 'profile/profile_screen.dart';
 // ============================================================
 // ORBIT - LUNAR LAVENDER CHAT INBOX
 // ============================================================
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -39,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final PageController _pageController = PageController();
 
   late final Stream<List<OrbitMatch>> _matchesStream;
+  late final PushNavigationService _pushNavigation;
 
   final Set<String> _favorites = <String>{};
   int _selectedTab = 0;
@@ -46,8 +48,20 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+
     _matchesStream = MatchService.instance.watchMatches();
+
     _loadFavorites();
+
+    _pushNavigation = PushNavigationService(
+      onOpenConversation: _openPushConversation,
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      _pushNavigation.start();
+    });
   }
 
   Future<void> _loadFavorites() async {
@@ -72,9 +86,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _pushNavigation.dispose();
+
     _searchController.dispose();
     _searchFocusNode.dispose();
     _pageController.dispose();
+
     super.dispose();
   }
 
@@ -90,6 +107,29 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openMatch(OrbitMatch match) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => ChatScreen(npcId: match.npcId)),
+    );
+  }
+
+  void _openPushConversation(String npcId) {
+    if (!mounted) return;
+
+    // Prevent duplicate chat rooms.
+    if (ActiveConversationTracker.instance.isActive(npcId)) {
+      return;
+    }
+
+    final homeRoute = ModalRoute.of(context);
+
+    if (homeRoute == null) return;
+
+    // Return to the Chats tab.
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(0);
+    }
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => ChatScreen(npcId: npcId)),
+      (route) => route == homeRoute,
     );
   }
 
@@ -155,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildHeader() {
     return Row(
       children: [
-        const OrbitLogo(wordmark: true, size: 80),
+        const OrbitLogo(size: 80),
         const SizedBox(width: AppSpacing.md),
         Expanded(child: _buildSearchBar()),
       ],

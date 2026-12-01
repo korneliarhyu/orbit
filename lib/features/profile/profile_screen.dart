@@ -107,47 +107,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _editAbout(String current) async {
-    var draft = current == _defaultAbout ? '' : current;
-    final result = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'About You',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: TextFormField(
-          initialValue: draft,
-          maxLines: 4,
-          maxLength: 180,
-          onChanged: (value) => draft = value,
-          style: AppTextStyles.body,
-          decoration: const InputDecoration(
-            hintText: 'Tell the universe about yourself...',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, draft.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-
-    if (result == null) return;
-    try {
-      await _saveFields({'aboutYou': result});
-    } catch (error) {
-      _showError('Could not save About You: $error');
-    }
-  }
-
   Future<void> _editTypes(List<String> current) async {
     final selected = current.toSet();
     final result = await showModalBottomSheet<List<String>>(
@@ -196,11 +155,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fontSize: 21,
                       fontWeight: FontWeight.w700,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Choose up to ${OrbitPreferences.maxTraits} traits.',
-                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
@@ -428,17 +382,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       );
 
-  Widget _aboutSection(String about) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      OrbitSectionTitle(
-        title: 'About you',
-        actionText: about == _defaultAbout ? 'Add' : 'Edit',
-        onTapAction: () => _editAbout(about),
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      Text(about, style: AppTextStyles.bodyMuted),
-    ],
+  Widget _aboutSection(String about) => _InlineAboutEditor(
+    about: about,
+    placeholder: _defaultAbout,
+    onSave: (value) => _saveFields({'aboutYou': value}),
   );
 
   Future<void> _removeTrait(String trait) async {
@@ -452,34 +399,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Widget _typeSection(List<String> selected) => Column(
+  Widget _typeSection(List<String> current) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      OrbitSectionTitle(
-        title: 'Your type of man',
-        actionText: selected.isEmpty ? 'Add' : 'Edit',
-        onTapAction: () => _editTypes(selected),
+      const OrbitSectionTitle(title: 'Your type of man'),
+      const SizedBox(height: AppSpacing.sm),
+
+      Wrap(
+        spacing: AppSpacing.chipGap,
+        runSpacing: AppSpacing.chipGap,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final trait in current)
+            OrbitChip(label: trait, onDeleted: () => _removeTrait(trait)),
+
+          _TypeActionChip(
+            label: current.length < OrbitPreferences.maxTraits
+                ? '+ Add'
+                : 'Edit',
+            onTap: () => _editTypes(current),
+          ),
+        ],
       ),
-      const SizedBox(height: AppSpacing.xs),
-      Text(
-        '${selected.length}/${OrbitPreferences.maxTraits} traits selected',
-        style: AppTextStyles.caption,
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      if (selected.isEmpty)
-        const Text(
-          'Choose the personality traits you value most.',
-          style: AppTextStyles.bodyMuted,
-        )
-      else
-        Wrap(
-          spacing: AppSpacing.chipGap,
-          runSpacing: 0,
-          children: [
-            for (final trait in selected)
-              OrbitChip(label: trait, onDeleted: () => _removeTrait(trait)),
-          ],
-        ),
     ],
   );
 
@@ -671,6 +612,251 @@ class _ProfileScreenState extends State<ProfileScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _InlineAboutEditor extends StatefulWidget {
+  final String about;
+  final String placeholder;
+  final Future<void> Function(String) onSave;
+
+  const _InlineAboutEditor({
+    required this.about,
+    required this.placeholder,
+    required this.onSave,
+  });
+
+  @override
+  State<_InlineAboutEditor> createState() => _InlineAboutEditorState();
+}
+
+class _InlineAboutEditorState extends State<_InlineAboutEditor> {
+  bool _editing = false;
+  bool _saving = false;
+  String _draft = '';
+
+  void _startEditing() {
+    setState(() {
+      _draft = widget.about == widget.placeholder ? '' : widget.about;
+
+      _editing = true;
+    });
+  }
+
+  void _cancelEditing() {
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _editing = false;
+      _draft = '';
+    });
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+
+    setState(() => _saving = true);
+
+    try {
+      await widget.onSave(_draft.trim());
+
+      if (!mounted) return;
+
+      FocusScope.of(context).unfocus();
+
+      setState(() {
+        _editing = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save your profile. Try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    final actionStyle = TextButton.styleFrom(
+      alignment: Alignment.centerLeft,
+      minimumSize: const Size(48, 32),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const OrbitSectionTitle(title: 'About you'),
+
+        const SizedBox(height: AppSpacing.sm),
+
+        // ABOUT YOU CONTENT & ACCENT LINE
+        Container(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color: AppColors.primary.withValues(alpha: 0.55),
+                width: 1.5,
+              ),
+            ),
+          ),
+
+          child: _editing
+              ? TextFormField(
+            initialValue: _draft,
+            autofocus: true,
+            enabled: !_saving,
+
+            // DYNAMIC TEXT HEIGHT
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 180,
+
+            keyboardType: TextInputType.multiline,
+            cursorColor: AppColors.primary,
+            style: AppTextStyles.body,
+
+            onChanged: (value) {
+              setState(() => _draft = value);
+            },
+
+            decoration: const InputDecoration(
+              hintText: 'Tell the universe about yourself...',
+              counterText: '',
+              isDense: true,
+              filled: false,
+
+              // BORDERLESS EDITOR
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+
+              contentPadding: EdgeInsets.zero,
+            ),
+          )
+              : InkWell(
+            onTap: _startEditing,
+            borderRadius: BorderRadius.circular(
+              AppRadius.sm,
+            ),
+            child: Text(
+              widget.about,
+              style: AppTextStyles.bodyMuted,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: AppSpacing.md),
+
+        // ACTIONS & CHARACTER COUNTER
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (_editing) ...[
+              TextButton(
+                onPressed: _saving ? null : _save,
+                style: actionStyle,
+                child: Text(
+                  _saving ? 'Saving...' : 'Save',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: AppSpacing.md),
+
+              TextButton(
+                onPressed: _saving ? null : _cancelEditing,
+                style: actionStyle,
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+
+              // PUSH COUNTER TO THE RIGHT
+              const Spacer(),
+
+              Text(
+                '${_draft.characters.length}/180',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ] else
+              TextButton.icon(
+                onPressed: _startEditing,
+                style: actionStyle,
+                icon: Icon(
+                  widget.about == widget.placeholder
+                      ? Icons.add_rounded
+                      : Icons.edit_outlined,
+                  size: 14,
+                  color: AppColors.primary,
+                ),
+                label: Text(
+                  widget.about == widget.placeholder
+                      ? 'Add'
+                      : 'Edit',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TypeActionChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _TypeActionChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      label: Text(label),
+      onPressed: onTap,
+      labelStyle: AppTextStyles.chip.copyWith(color: AppColors.primary),
+      backgroundColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+      ),
+      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.8)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      elevation: 0,
+      pressElevation: 0,
+      surfaceTintColor: Colors.transparent,
     );
   }
 }
