@@ -683,8 +683,6 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final actionStyle = TextButton.styleFrom(
@@ -704,9 +702,7 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
 
         // ABOUT YOU CONTENT & ACCENT LINE
         Container(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.md,
-          ),
+          padding: const EdgeInsets.only(left: AppSpacing.md),
           decoration: BoxDecoration(
             border: Border(
               left: BorderSide(
@@ -718,50 +714,45 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
 
           child: _editing
               ? TextFormField(
-            initialValue: _draft,
-            autofocus: true,
-            enabled: !_saving,
+                  initialValue: _draft,
+                  autofocus: true,
+                  enabled: !_saving,
 
-            // DYNAMIC TEXT HEIGHT
-            minLines: 1,
-            maxLines: 4,
-            maxLength: 180,
+                  // DYNAMIC TEXT HEIGHT
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 180,
 
-            keyboardType: TextInputType.multiline,
-            cursorColor: AppColors.primary,
-            style: AppTextStyles.body,
+                  keyboardType: TextInputType.multiline,
+                  cursorColor: AppColors.primary,
+                  style: AppTextStyles.body,
 
-            onChanged: (value) {
-              setState(() => _draft = value);
-            },
+                  onChanged: (value) {
+                    setState(() => _draft = value);
+                  },
 
-            decoration: const InputDecoration(
-              hintText: 'Tell the universe about yourself...',
-              counterText: '',
-              isDense: true,
-              filled: false,
+                  decoration: const InputDecoration(
+                    hintText: 'Tell the universe about yourself...',
+                    counterText: '',
+                    isDense: true,
+                    filled: false,
 
-              // BORDERLESS EDITOR
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
+                    // BORDERLESS EDITOR
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
 
-              contentPadding: EdgeInsets.zero,
-            ),
-          )
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                )
               : InkWell(
-            onTap: _startEditing,
-            borderRadius: BorderRadius.circular(
-              AppRadius.sm,
-            ),
-            child: Text(
-              widget.about,
-              style: AppTextStyles.bodyMuted,
-            ),
-          ),
+                  onTap: _startEditing,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: Text(widget.about, style: AppTextStyles.bodyMuted),
+                ),
         ),
 
         const SizedBox(height: AppSpacing.md),
@@ -777,9 +768,7 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
                 style: actionStyle,
                 child: Text(
                   _saving ? 'Saving...' : 'Save',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                  ),
+                  style: const TextStyle(color: AppColors.primary),
                 ),
               ),
 
@@ -790,9 +779,7 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
                 style: actionStyle,
                 child: const Text(
                   'Cancel',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
 
@@ -818,12 +805,8 @@ class _InlineAboutEditorState extends State<_InlineAboutEditor> {
                   color: AppColors.primary,
                 ),
                 label: Text(
-                  widget.about == widget.placeholder
-                      ? 'Add'
-                      : 'Edit',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                  ),
+                  widget.about == widget.placeholder ? 'Add' : 'Edit',
+                  style: const TextStyle(color: AppColors.primary),
                 ),
               ),
           ],

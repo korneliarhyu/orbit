@@ -20,7 +20,44 @@ import {
 // ==========================================
 const MESSAGE_LIMIT = 5;
 const MESSAGE_WINDOW_MS = 60_000;
-const REPLY_DEBOUNCE_MS = 2_000;
+
+const NORMAL_DEBOUNCE_MS = 2_000;
+const CONTINUATION_DEBOUNCE_MS = 3_500;
+const MAX_BATCH_WINDOW_MS = 8_000;
+
+// ==========================================
+// ADAPTIVE CONVERSATION DEBOUNCE
+// ==========================================
+
+function getReplyDebounceMs(text: string): number {
+  const normalized = text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[.!?,…]+$/g, "")
+    .trim();
+
+  const continuationPatterns = [
+    /^(eh+|hei+|oi+|btw)$/,
+    /^(bentar|sebentar|tunggu|wait|wait a sec)$/,
+    /^(tau|tahu) (ga|gak|ngga|nggak|enggak)$/,
+    /^(eh |btw )?(kamu )?(tau|tahu) (ga|gak|ngga|nggak|enggak)$/,
+    /^(aku|gue|gw) (mau|pengen|ingin) cerita$/,
+    /^(aku|gue|gw) (mau|pengen) bilang sesuatu$/,
+    /^(jadi gini|gini loh|gini nih)$/,
+    /^(terus|trus|abis itu|habis itu)$/,
+    /^(guess what|you know what)$/,
+    /^(i want to tell you something)$/,
+  ];
+
+  const likelyContinuation = continuationPatterns.some(
+    (pattern) => pattern.test(normalized),
+  );
+
+  return likelyContinuation
+    ? CONTINUATION_DEBOUNCE_MS
+    : NORMAL_DEBOUNCE_MS;
+}
 
 // ==========================================
 // SEND PLAYER MESSAGE
@@ -82,6 +119,7 @@ export const sendPlayerMessage = onCall(
     }
 
     const messageText = text.trim();
+    const debounceMs = getReplyDebounceMs(messageText);
 
     const db = getFirestore(initAdmin());
 
@@ -131,6 +169,32 @@ export const sendPlayerMessage = onCall(
       // ROLLING WINDOW RATE LIMIT
       // ======================================
       const now = Date.now();
+
+      // Track the beginning of the current message batch.
+      const currentQueue = match.get("replyQueue");
+
+      const existingBatchStart =
+        currentQueue?.batchStartedAt;
+
+      const hasActiveBatch =
+        currentQueue?.status === "queued" &&
+        currentQueue.revision !==
+          currentQueue.finishedRevision &&
+        existingBatchStart instanceof Timestamp;
+
+      const batchStartedAt = hasActiveBatch
+        ? existingBatchStart.toMillis()
+        : now;
+
+      // Reset the debounce when a new bubble arrives,
+      // without extending the original batch window.
+      const replyNotBefore = Math.max(
+        now,
+        Math.min(
+          now + debounceMs,
+          batchStartedAt + MAX_BATCH_WINDOW_MS,
+        ),
+      );
 
       const storedTimestamps: unknown =
         limitSnapshot.get("messageTimestamps");
@@ -186,9 +250,11 @@ export const sendPlayerMessage = onCall(
         "replyQueue.revision": FieldValue.increment(1),
         "replyQueue.requestedAt":
           FieldValue.serverTimestamp(),
-        "replyQueue.notBefore": Timestamp.fromMillis(
-          now + REPLY_DEBOUNCE_MS,
-        ),
+        "replyQueue.batchStartedAt":
+          Timestamp.fromMillis(batchStartedAt),
+
+        "replyQueue.notBefore":
+          Timestamp.fromMillis(replyNotBefore),
 
         // Background worker state
         "replyQueue.status": "queued",

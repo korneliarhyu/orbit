@@ -37,7 +37,10 @@ export const enqueueNpcReply = onDocumentUpdated(
   {
     document: "players/{uid}/matches/{npcId}",
     region: REGION,
-    retry: true,
+    retry: false,
+    minInstances: 0,
+    maxInstances: 2,
+    timeoutSeconds: 30,
   },
   async (event) => {
     if (!workerEnabled() || !event.data) return;
@@ -221,7 +224,16 @@ export const processNpcReplyTask = onTaskDispatched<ReplyJob>(
         uid,
         npcId,
         messageId,
+        revision,
       );
+
+      if ("superseded" in result && result.superseded === true) {
+        console.log("ORBIT Worker: Superseded job skipped", {
+          revision,
+        });
+
+        return;
+      }
 
       if (result.busy) {
         throw new HttpsError(
