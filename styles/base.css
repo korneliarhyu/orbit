@@ -1,0 +1,112 @@
+/* ORBIT — base */
+
+:root {
+  color-scheme: dark;
+  --bg: #19131e;
+  --text: #faf4fc;
+  --muted: #e1d6e4;
+  --accent: #dfa2ef;
+  --line: #826d89;
+  --sans: Arial,Helvetica,sans-serif;
+  --serif: Georgia,"Times New Roman",serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site {
+  overflow: hidden;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 96% 12%,#63236d35 0,transparent 24%),radial-gradient(ellipse at 49% 29%,#54215f20 0,transparent 21%),radial-gradient(ellipse at 8% 99%,#65257932 0,transparent 14%),radial-gradient(ellipse at 82% 98%,#67267128 0,transparent 15%);
+}
+
+.wrap {
+  width: min(1320px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+@media (max-width:1050px) {
+  .wrap {
+    width: calc(100% - 60px);
+  }
+}
+
+@media (max-width:800px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+}
+
+@media (max-width:440px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+/* Keep the page sections stacked vertically. */
+.site, .site > main, [data-section] {
+  display: block;
+  min-width: 0;
+}
+.site > main { width: 100%; }
+

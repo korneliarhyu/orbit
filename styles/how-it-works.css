@@ -1,0 +1,142 @@
+/* ORBIT — how-it-works */
+
+.steps h3 {
+  font-size: clamp(16px,1.7vw,21px);
+  line-height: 1.2;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+
+.steps p {
+  font-size: clamp(14px,1.3vw,17px);
+  line-height: 1.43;
+  color: var(--muted);
+}
+
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 47px;
+  margin: 0 auto;
+  padding: 4px 0;
+  max-width: 1190px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr);
+  gap: 22px;
+  position: relative;
+}
+
+.steps li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  right: -38px;
+  top: 20px;
+  height: 1px;
+  background: #a38baa;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #201326;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.steps h3 {
+  font-size: 17px;
+  min-height: 41px;
+  margin-bottom: 6px;
+}
+
+.steps p {
+  max-width: 170px;
+}
+
+@media (max-width:1050px) {
+  .steps {
+    max-width: 90%;
+    gap: 40px;
+  }
+
+  .steps li {
+    grid-template-columns: 35px 1fr;
+    gap: 20px;
+  }
+
+  .step-number {
+    width: 35px;
+    height: 35px;
+  }
+
+  .steps li:not(:last-child):after {
+    right: -32px;
+    width: 24px;
+    top: 17px;
+  }
+
+  .steps h3 {
+    font-size: 15px;
+    min-height: 35px;
+  }
+}
+
+@media (max-width:800px) {
+  .steps {
+    max-width: 100%;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 26px;
+  }
+
+  .steps li:not(:last-child):after {
+    display: none;
+  }
+
+  .steps h3 {
+    min-height: 0;
+    font-size: 17px;
+  }
+
+  .desktop-break {
+    display: none;
+  }
+
+  .steps p {
+    max-width: 210px;
+  }
+}
+
+@media (max-width:440px) {
+  .steps {
+    gap: 23px 12px;
+  }
+
+  .steps li {
+    gap: 10px;
+    grid-template-columns: 31px 1fr;
+  }
+
+  .step-number {
+    width: 31px;
+    height: 31px;
+    font-size: 15px;
+  }
+
+  .steps h3 {
+    font-size: 15px;
+  }
+
+  .steps p {
+    font-size: 13px;
+  }
+}

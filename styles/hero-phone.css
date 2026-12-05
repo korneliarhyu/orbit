@@ -1,0 +1,65 @@
+
+.hero .hero-art {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: clamp(300px, 39vw, 510px);
+    margin: 0;
+    isolation: isolate;
+    min-width: 0;
+}
+
+/* Phone Frame */
+
+.hero .hero-art .hero-phone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: min(37%, 210px);
+    aspect-ratio: 9 / 20;
+
+    box-sizing: border-box;
+    padding: 5px;
+
+    background: #100e15;
+    border: 2px solid #716678;
+    border-radius: 26px;
+
+    overflow: hidden;
+    box-shadow: 0 18px 35px #0008;
+}
+
+/* Screenshot */
+
+.hero .hero-art .hero-phone img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 19px;
+}
+
+/* Left Phone */
+
+.hero .hero-art .phone-back {
+    transform: translate(-92%, -46%) rotate(-9deg);
+    z-index: 1;
+}
+
+/* Right Phone */
+
+.hero .hero-art .phone-front {
+    transform: translate(-8%, -54%) rotate(9deg);
+    z-index: 2;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 800px) {
+    .hero .hero-art {
+        max-width: 480px;
+        height: clamp(300px, 100vw, 480px);
+        margin: 24px auto 0;
+    }
+}

@@ -1,0 +1,111 @@
+
+/* =========================
+   FEATURES SECTION
+========================= */
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* Feature Card */
+
+.feature-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px 27px 25px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: linear-gradient(
+        140deg,
+        #211825a8,
+        #18121e55
+    );
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.22s, border-color 0.22s;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+}
+
+/* Icon */
+
+.feature-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    color: var(--accent);
+    margin-bottom: 11px;
+}
+
+/* Title */
+
+.feature-card h3 {
+    display: block;
+    font-size: clamp(16px, 1.7vw, 21px);
+    line-height: 1.2;
+    font-weight: 650;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+/* Description */
+
+.feature-card p {
+    display: block;
+    font-size: clamp(14px, 1.3vw, 17px);
+    line-height: 1.43;
+    color: var(--muted);
+    overflow-wrap: break-word;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1050px) {
+    .features-grid {
+        gap: 15px;
+    }
+
+    .feature-card {
+        padding: 14px 24px 17px;
+    }
+
+    .feature-icon {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (max-width: 800px) {
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 440px) {
+    .features-grid {
+        gap: 12px;
+    }
+
+    .feature-card {
+        padding: 15px 13px;
+    }
+
+    .feature-card h3 {
+        font-size: 16px;
+    }
+
+    .feature-card p {
+        font-size: 13px;
+    }
+}
