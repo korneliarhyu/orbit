@@ -1,0 +1,14 @@
+const nav=document.querySelector('#nav');
+const toggle=document.querySelector('.menu-toggle');
+const closeNav=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation');};
+toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeNav));
+const showDialog=id=>{closeNav();const dialog=document.getElementById(id);if(!dialog.open)dialog.showModal();};
+document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>showDialog(button.dataset.dialog)));
+document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();}));
+document.querySelectorAll('[data-image]').forEach(button=>button.addEventListener('click',()=>{const img=document.querySelector('#expanded-image');img.src=button.dataset.image;img.alt=button.querySelector('img').alt;document.querySelector('#image-caption').textContent=button.dataset.caption;showDialog('lightbox');}));
+document.querySelector('[data-preview]').addEventListener('click',()=>{document.querySelector('#download-info').close();document.querySelector('#preview').scrollIntoView({behavior:'smooth'});});
+const links=[...document.querySelectorAll('.nav a')];
+const updateNav=()=>{let section='home';for(const id of ['features','preview','download']){if(document.getElementById(id).getBoundingClientRect().top<window.innerHeight*.38)section=id;}if(window.scrollY>0&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-10)section='download';links.forEach(a=>{const active=a.getAttribute('href')==='#'+section;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});};
+window.addEventListener('scroll',updateNav,{passive:true});window.addEventListener('resize',updateNav);updateNav();
