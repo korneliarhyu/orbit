@@ -7,9 +7,11 @@
     display: grid;
     grid-template-columns: minmax(0, 48%) minmax(0, 52%);
     align-items: center;
+
+    position: relative;
+
     min-height: 540px;
     padding: 48px 25px 52px;
-    position: relative;
 }
 
 .hero-content {
@@ -18,20 +20,29 @@
     min-width: 0;
 }
 
+
+/* =========================
+   HERO TYPOGRAPHY
+========================= */
+
 .eyebrow {
     text-transform: uppercase;
     letter-spacing: .35em;
+
     font-size: clamp(10px, 1.2vw, 13px);
     font-weight: 600;
+
     margin-bottom: 30px;
 }
 
 .hero h1 {
     font-family: var(--serif);
     font-weight: 400;
+
     font-size: clamp(43px, 4.9vw, 69px);
     letter-spacing: -.032em;
     line-height: .99;
+
     max-width: 650px;
 }
 
@@ -40,12 +51,109 @@
     font-weight: 400;
 }
 
-.hero-actions {
+/* Description */
+
+.hero-description {
+    margin: 24px 0 0;
+
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+
+    color: #cbbdd2;
+}
+
+
+/* =========================
+   DOWNLOAD AREA
+========================= */
+
+.hero-download {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+
+    max-width: 100%;
+    margin-top: 32px;
+}
+
+.hero .hero-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
     gap: 16px;
-    margin-top: clamp(32px, 5vw, 62px);
+    margin: 0;
 }
+
+/* Download Button */
+
+.hero-actions .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+/* Smartphone Icon */
+
+.hero-actions .download-icon {
+    display: block;
+
+    width: 20px;
+    height: 20px;
+
+    max-width: 20px;
+    max-height: 20px;
+
+    flex: 0 0 20px;
+}
+
+
+/* =========================
+   PLATFORM INFORMATION
+========================= */
+
+.hero .hero-platform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    margin-top: 16px;
+
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: .03em;
+    line-height: 1.5;
+
+    color: #aa9caf;
+}
+
+.hero-platform .platform-dot {
+    opacity: .6;
+}
+
+/* Beta Access Pill */
+
+.hero-platform .beta-tag {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 10px;
+
+    border: 1px solid #dfa2ef40;
+    border-radius: 20px;
+    background: #dfa2ef12;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    color: #dfa2ef;
+}
+
 
 /* =========================
    PHONE CONTAINER
@@ -53,10 +161,13 @@
 
 .hero-art {
     position: relative;
+
     width: 100%;
     height: clamp(340px, 36vw, 510px);
+
     min-width: 0;
     margin: 0;
+
     isolation: isolate;
 }
 
@@ -74,6 +185,8 @@
     );
 
     filter: blur(35px);
+
+    pointer-events: none;
     z-index: -1;
 }
 
@@ -93,8 +206,11 @@
     border-radius: 50%;
 
     transform: rotate(-25deg);
+
+    pointer-events: none;
     z-index: -1;
 }
+
 
 /* =========================
    PHONE FRAME
@@ -102,16 +218,20 @@
 
 .hero-art .hero-phone {
     position: absolute;
+
     top: 50%;
     left: 50%;
 
     width: min(43%, 205px);
     aspect-ratio: 9 / 20;
 
+    box-sizing: border-box;
     padding: 5px;
+
     overflow: hidden;
 
     background: #100e15;
+
     border: 2px solid #716678;
     border-radius: 27px;
 
@@ -122,8 +242,11 @@
     transition: transform .4s ease;
 }
 
+/* Phone Screenshot */
+
 .hero-art .hero-phone img {
     display: block;
+
     width: 100%;
     height: 100%;
 
@@ -145,7 +268,7 @@
     z-index: 2;
 }
 
-/* Hover */
+/* Hover Animation */
 
 .hero-art .phone-back:hover {
     transform: translate(-96%, -48%) rotate(-5deg);
@@ -154,6 +277,7 @@
 .hero-art .phone-front:hover {
     transform: translate(-4%, -57%) rotate(5deg);
 }
+
 
 /* =========================
    TABLET
@@ -169,7 +293,17 @@
     .hero h1 {
         font-size: clamp(38px, 4.8vw, 55px);
     }
+
+    .hero-description {
+        font-size: 15px;
+    }
+
+    .hero-download {
+        margin-top: 28px;
+    }
+
 }
+
 
 /* =========================
    MOBILE
@@ -179,14 +313,17 @@
 
     .hero {
         grid-template-columns: 1fr;
+
         min-height: 0;
         padding: 52px 10px 12px;
+
         text-align: center;
     }
 
     .hero h1 {
         max-width: 620px;
         margin: auto;
+
         font-size: clamp(43px, 8vw, 64px);
     }
 
@@ -194,17 +331,37 @@
         margin-bottom: 24px;
     }
 
-    .hero-actions {
-        justify-content: center;
-        margin-top: 32px;
+    .hero-description {
+        margin-top: 18px;
+        font-size: 14px;
+    }
+
+    .hero-download {
+        margin-top: 28px;
+    }
+
+    .hero .hero-platform {
+        margin-top: 14px;
+        font-size: 11px;
+    }
+
+    .hero-platform .beta-tag {
+        font-size: 10px;
     }
 
     .hero-art {
         height: clamp(300px, 110vw, 480px);
         max-width: 480px;
+
         margin: 24px auto 0;
     }
+
 }
+
+
+/* =========================
+   SMALL MOBILE
+========================= */
 
 @media (max-width: 440px) {
 
@@ -213,7 +370,7 @@
     }
 
     .hero h1 {
-        font-size: 42px;
+        font-size: clamp(32px, 10vw, 42px);
     }
 
     .eyebrow {
@@ -221,7 +378,7 @@
         letter-spacing: .25em;
     }
 
-    .hero-actions {
+    .hero .hero-actions {
         gap: 10px;
     }
 
@@ -229,4 +386,36 @@
         font-size: 14px;
         padding: 12px 18px;
     }
+
+    .hero-actions .download-icon {
+        width: 18px;
+        height: 18px;
+        flex-basis: 18px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+}
+
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hero-art .hero-phone {
+        transition: none;
+    }
+
+    .hero-art .phone-back:hover {
+        transform: translate(-90%, -46%) rotate(-9deg);
+    }
+
+    .hero-art .phone-front:hover {
+        transform: translate(-10%, -54%) rotate(9deg);
+    }
+
 }
