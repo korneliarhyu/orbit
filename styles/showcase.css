@@ -1,0 +1,427 @@
+
+/* =========================
+   SHOWCASE SECTION
+========================= */
+
+#showcase {
+    position: relative;
+    overflow: hidden;
+}
+
+.showcase-intro {
+    max-width: 640px;
+    margin: 0 auto 48px;
+
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #cbbdd2;
+}
+
+.showcase-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+
+/* =========================
+   ZIG-ZAG LAYOUT
+========================= */
+
+.showcase-item {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+
+    gap: 60px;
+    padding: 45px 24px;
+
+    min-width: 0;
+}
+
+/* Divider between features */
+
+.showcase-item + .showcase-item {
+    border-top: 1px solid #ad8fbd30;
+}
+
+/* Reverse second feature */
+
+.showcase-reverse .showcase-media {
+    order: 2;
+}
+
+.showcase-reverse .showcase-copy {
+    order: 1;
+}
+
+
+/* =========================
+   SCREENSHOT CONTAINER
+========================= */
+
+.showcase-media {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 0;
+    padding: 20px 0;
+
+    isolation: isolate;
+}
+
+/* Background Glow */
+
+.showcase-media::before {
+    content: "";
+    position: absolute;
+
+    width: 100%;
+    height: 85%;
+
+    background: radial-gradient(
+        ellipse at center,
+        #ad59ce25,
+        transparent 70%
+    );
+
+    filter: blur(35px);
+    pointer-events: none;
+    z-index: -1;
+}
+
+
+/* =========================
+   PHONE MOCKUP
+========================= */
+
+.showcase-media .showcase-phone {
+    position: relative;
+
+    display: block;
+    width: min(100%, 250px);
+    height: auto;
+
+    border: 1px solid #d4a5e9;
+    border-radius: 24px;
+    overflow: hidden;
+
+    background: #15111c;
+
+    box-shadow:
+        0 0 18px #dfa2ef30,
+        0 15px 45px #00000040;
+
+    z-index: 2;
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease;
+}
+
+/* Full screenshot — no cropping */
+
+.showcase-media .showcase-phone img {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+
+/* Hover */
+
+.showcase-phone:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 0 30px #dfa2ef50,
+        0 20px 45px #00000050;
+}
+
+
+/* =========================
+   DECORATIVE ORBIT
+========================= */
+
+.showcase-orbit {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: min(95%, 420px);
+    height: 125px;
+
+    border: 1px solid #d7a2ef90;
+    border-radius: 50%;
+
+    transform:
+        translate(-50%, -50%)
+        rotate(-24deg);
+
+    box-shadow:
+        0 0 15px #c36ae826,
+        inset 0 0 15px #c36ae810;
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Glowing Star */
+
+.showcase-orbit::after {
+    content: "✦";
+    position: absolute;
+
+    right: 0;
+    top: 50%;
+
+    font-size: 28px;
+    color: #ffffff;
+
+    transform:
+        translate(50%, -50%)
+        rotate(24deg);
+
+    text-shadow:
+        0 0 10px #dfa2ef,
+        0 0 24px #dfa2ef,
+        0 0 40px #c16ee5;
+}
+
+
+/* =========================
+   FEATURE DESCRIPTION
+========================= */
+
+.showcase-copy {
+    min-width: 0;
+    max-width: 480px;
+}
+
+/* Number & Category */
+
+.showcase-label {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 15px;
+    margin-bottom: 18px;
+
+    border: 1px solid #b88aca;
+    border-radius: 50px;
+
+    color: #e4c3ed;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+/* Heading */
+
+.showcase-copy h3 {
+    margin: 0 0 16px;
+
+    font-size: clamp(27px, 3vw, 39px);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+
+    color: #f7eff9;
+}
+
+/* Description */
+
+.showcase-copy p {
+    margin: 0 0 28px;
+
+    font-size: 16px;
+    line-height: 1.65;
+    color: #d1c3d8;
+}
+
+
+/* =========================
+   FEATURE POINTS
+========================= */
+
+.showcase-points {
+    display: flex;
+    flex-direction: column;
+
+    gap: 13px;
+
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+}
+
+.showcase-points li {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    font-size: 15px;
+    line-height: 1.5;
+    color: #f0e5f4;
+}
+
+/* Icon Background */
+
+.showcase-icon {
+    display: grid;
+    place-items: center;
+
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+
+    border-radius: 11px;
+    background: #dfa2ef20;
+}
+
+/* Fixed SVG Size */
+
+.showcase-icon svg {
+    display: block;
+
+    width: 21px;
+    height: 21px;
+
+    max-width: 21px;
+    max-height: 21px;
+
+    fill: none;
+    stroke: #e6b8f6;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 1050px) {
+
+    .showcase-item {
+        gap: 36px;
+        padding: 35px 15px;
+    }
+
+    .showcase-media .showcase-phone {
+        width: min(100%, 230px);
+    }
+
+    .showcase-copy h3 {
+        font-size: 30px;
+    }
+
+    .showcase-copy p {
+        font-size: 15px;
+    }
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+    .showcase-intro {
+        font-size: 14px;
+        margin-bottom: 15px;
+        padding: 0 15px;
+    }
+
+    .showcase-item {
+        grid-template-columns: 1fr;
+
+        gap: 24px;
+        padding: 32px 12px;
+    }
+
+    /* All images above text */
+
+    .showcase-reverse .showcase-media {
+        order: 0;
+    }
+
+    .showcase-reverse .showcase-copy {
+        order: 1;
+    }
+
+    .showcase-media {
+        padding: 15px 0;
+    }
+
+    .showcase-media .showcase-phone {
+        width: min(100%, 215px);
+        border-radius: 20px;
+    }
+
+    .showcase-orbit {
+        width: min(90%, 330px);
+        height: 95px;
+    }
+
+    .showcase-copy {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .showcase-copy h3 {
+        font-size: 29px;
+    }
+
+    .showcase-copy p {
+        font-size: 14px;
+        margin-bottom: 22px;
+    }
+
+    .showcase-points {
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto;
+
+        text-align: left;
+    }
+
+    .showcase-points li {
+        font-size: 14px;
+    }
+
+    .showcase-icon {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .showcase-phone {
+        transition: none;
+    }
+
+    .showcase-phone:hover {
+        transform: none;
+    }
+}

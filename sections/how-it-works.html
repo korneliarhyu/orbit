@@ -1,71 +1,144 @@
-<section aria-labelledby="steps-heading" class="section wrap" id="how-it-works">
- <div class="section-heading">
-  <span class="rule">
-  </span>
-  <h2 id="steps-heading">
-   How it works
-  </h2>
-  <span class="rule right">
-  </span>
- </div>
- <ol class="steps">
-  <li>
-   <span class="step-number">
-    1
-   </span>
-   <div>
-    <h3>
-     Create your
-     <br class="desktop-break"/>
-     persona
-    </h3>
-    <p>
-     Who do you want to be in this universe?
-    </p>
-   </div>
-  </li>
-  <li>
-   <span class="step-number">
-    2
-   </span>
-   <div>
-    <h3>
-     Find your
-     <br class="desktop-break"/>
-     people
-    </h3>
-    <p>
-     Explore different personalities and find your match.
-    </p>
-   </div>
-  </li>
-  <li>
-   <span class="step-number">
-    3
-   </span>
-   <div>
-    <h3>
-     Say hi
-    </h3>
-    <p>
-     Awkward first texts are totally welcome.
-    </p>
-   </div>
-  </li>
-  <li>
-   <span class="step-number">
-    4
-   </span>
-   <div>
-    <h3>
-     See where
-     <br class="desktop-break"/>
-     it goes
-    </h3>
-    <p>
-     Every conversation is a new possibility.
-    </p>
-   </div>
-  </li>
- </ol>
+
+<section id="how-it-works" class="section wrap"
+    aria-labelledby="steps-heading">
+
+    <div class="section-heading">
+        <span class="rule"></span>
+        <h2 id="steps-heading">How it works</h2>
+        <span class="rule right"></span>
+    </div>
+
+    <div class="orbit-steps">
+
+        <!-- STEP CONTROLS -->
+
+        <input type="radio" name="orbit-step"
+            id="orbit-step-1" checked>
+
+        <input type="radio" name="orbit-step"
+            id="orbit-step-2">
+
+        <input type="radio" name="orbit-step"
+            id="orbit-step-3">
+
+        <input type="radio" name="orbit-step"
+            id="orbit-step-4">
+
+        <!-- PILL TABS -->
+
+        <div class="orbit-tabs">
+
+            <label for="orbit-step-1">
+                <span>01</span> Create
+            </label>
+
+            <label for="orbit-step-2">
+                <span>02</span> Find
+            </label>
+
+            <label for="orbit-step-3">
+                <span>03</span> Say hi
+            </label>
+
+            <label for="orbit-step-4">
+                <span>04</span> Explore
+            </label>
+
+        </div>
+
+        <!-- STEP CONTENT -->
+
+        <div class="orbit-panels">
+
+            <!-- STEP 1 -->
+
+            <div class="orbit-panel panel-1">
+
+                <div class="orbit-step-icon">
+                    <svg viewBox="0 0 48 48"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.7"
+                        aria-hidden="true">
+                        <circle cx="24" cy="14" r="8"/>
+                        <path d="M9 41v-5a15 15 0 0 1 30 0v5"/>
+                    </svg>
+                </div>
+
+                <div class="orbit-step-content">
+                    <h3>Create your persona</h3>
+                    <p>Who do you want to be in this universe?</p>
+                </div>
+
+            </div>
+
+            <!-- STEP 2 -->
+
+            <div class="orbit-panel panel-2">
+
+                <div class="orbit-step-icon">
+                    <svg viewBox="0 0 48 48"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.7"
+                        aria-hidden="true">
+                        <circle cx="24" cy="24" r="19"/>
+                        <path d="m32 15-5 13-12 5 5-13Z"/>
+                    </svg>
+                </div>
+
+                <div class="orbit-step-content">
+                    <h3>Find your people</h3>
+                    <p>Explore different personalities and find your match.</p>
+                </div>
+
+            </div>
+
+            <!-- STEP 3 -->
+
+            <div class="orbit-panel panel-3">
+
+                <div class="orbit-step-icon">
+                    <svg viewBox="0 0 48 48"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.7"
+                        aria-hidden="true">
+                        <path d="M43 22c0 10-8 17-19 17
+                            -4 0-7-1-10-2L5 42l3-12
+                            C-1 10 15 4 24 4s19 7 19 18Z"/>
+                        <path d="M15 19h18M15 26h13"/>
+                    </svg>
+                </div>
+
+                <div class="orbit-step-content">
+                    <h3>Say hi</h3>
+                    <p>Awkward first texts are totally welcome.</p>
+                </div>
+
+            </div>
+
+            <!-- STEP 4 -->
+
+            <div class="orbit-panel panel-4">
+
+                <div class="orbit-step-icon">
+                    <svg viewBox="0 0 48 48"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.7"
+                        aria-hidden="true">
+                        <path d="M24 3Q29 19 45 24
+                            Q29 29 24 45Q19 29 3 24
+                            Q19 19 24 3Z"/>
+                    </svg>
+                </div>
+
+                <div class="orbit-step-content">
+                    <h3>See where it goes</h3>
+                    <p>Every conversation is a new possibility.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </section>

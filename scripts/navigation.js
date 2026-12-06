@@ -30,7 +30,7 @@ function initNavigation() {
     function updateNav() {
         let section = "home";
 
-        for (const id of ["features", "preview", "download"]) {
+        for (const id of ["showcase", "how-it-works"]) {
             const element = document.getElementById(id);
 
             if (

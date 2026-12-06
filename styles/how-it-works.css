@@ -1,142 +1,271 @@
-/* ORBIT — how-it-works */
 
-.steps h3 {
-  font-size: clamp(16px,1.7vw,21px);
-  line-height: 1.2;
-  font-weight: 650;
-  margin-bottom: 10px;
+/* =========================
+   HOW IT WORKS
+========================= */
+
+.orbit-steps {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
 }
 
-.steps p {
-  font-size: clamp(14px,1.3vw,17px);
-  line-height: 1.43;
-  color: var(--muted);
+/* Hide Radio Inputs Visually */
+
+.orbit-steps > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
 }
 
-.steps {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 47px;
-  margin: 0 auto;
-  padding: 4px 0;
-  max-width: 1190px;
+/* =========================
+   PILL TABS
+========================= */
+
+.orbit-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 760px;
+    margin: 0 auto;
 }
 
-.steps li {
-  display: grid;
-  grid-template-columns: 46px minmax(0,1fr);
-  gap: 22px;
-  position: relative;
+.orbit-tabs label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 13px 20px;
+    border: 1px solid #826d89;
+    border-radius: 50px;
+
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+
+    background: transparent;
+    cursor: pointer;
+
+    transition:
+        background .25s ease,
+        color .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
 }
 
-.steps li:not(:last-child):after {
-  content: "";
-  position: absolute;
-  width: 28px;
-  right: -38px;
-  top: 20px;
-  height: 1px;
-  background: #a38baa;
-}
-
-.step-number {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #201326;
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.steps h3 {
-  font-size: 17px;
-  min-height: 41px;
-  margin-bottom: 6px;
-}
-
-.steps p {
-  max-width: 170px;
-}
-
-@media (max-width:1050px) {
-  .steps {
-    max-width: 90%;
-    gap: 40px;
-  }
-
-  .steps li {
-    grid-template-columns: 35px 1fr;
-    gap: 20px;
-  }
-
-  .step-number {
-    width: 35px;
-    height: 35px;
-  }
-
-  .steps li:not(:last-child):after {
-    right: -32px;
-    width: 24px;
-    top: 17px;
-  }
-
-  .steps h3 {
-    font-size: 15px;
-    min-height: 35px;
-  }
-}
-
-@media (max-width:800px) {
-  .steps {
-    max-width: 100%;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 26px;
-  }
-
-  .steps li:not(:last-child):after {
-    display: none;
-  }
-
-  .steps h3 {
-    min-height: 0;
-    font-size: 17px;
-  }
-
-  .desktop-break {
-    display: none;
-  }
-
-  .steps p {
-    max-width: 210px;
-  }
-}
-
-@media (max-width:440px) {
-  .steps {
-    gap: 23px 12px;
-  }
-
-  .steps li {
-    gap: 10px;
-    grid-template-columns: 31px 1fr;
-  }
-
-  .step-number {
-    width: 31px;
-    height: 31px;
-    font-size: 15px;
-  }
-
-  .steps h3 {
-    font-size: 15px;
-  }
-
-  .steps p {
+.orbit-tabs label span {
     font-size: 13px;
-  }
+    font-weight: 400;
+    opacity: .7;
+}
+
+.orbit-tabs label:hover {
+    border-color: var(--accent);
+    background: #dfa2ef10;
+}
+
+/* Active Tab */
+
+#orbit-step-1:checked ~ .orbit-tabs label:nth-child(1),
+#orbit-step-2:checked ~ .orbit-tabs label:nth-child(2),
+#orbit-step-3:checked ~ .orbit-tabs label:nth-child(3),
+#orbit-step-4:checked ~ .orbit-tabs label:nth-child(4) {
+
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #19131e;
+
+    box-shadow: 0 0 24px #dfa2ef35;
+}
+
+/* Keyboard Focus */
+
+#orbit-step-1:focus-visible ~ .orbit-tabs label:nth-child(1),
+#orbit-step-2:focus-visible ~ .orbit-tabs label:nth-child(2),
+#orbit-step-3:focus-visible ~ .orbit-tabs label:nth-child(3),
+#orbit-step-4:focus-visible ~ .orbit-tabs label:nth-child(4) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* =========================
+   STEP PANEL
+========================= */
+
+.orbit-panels {
+    position: relative;
+    margin-top: 36px;
+    background: radial-gradient(
+        ellipse at center,
+        #a95bd416,
+        transparent 70%
+    );
+}
+
+.orbit-panel {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+
+    max-width: 760px;
+    min-height: 160px;
+    margin: 0 auto;
+    padding: 24px 30px;
+}
+
+/* Display Selected Content */
+
+#orbit-step-1:checked ~ .orbit-panels .panel-1,
+#orbit-step-2:checked ~ .orbit-panels .panel-2,
+#orbit-step-3:checked ~ .orbit-panels .panel-3,
+#orbit-step-4:checked ~ .orbit-panels .panel-4 {
+    display: flex;
+    animation: orbitFadeIn .35s ease both;
+}
+
+/* =========================
+   COSMIC ICON
+========================= */
+
+.orbit-step-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+
+    width: 150px;
+    height: 110px;
+    flex-shrink: 0;
+    isolation: isolate;
+}
+
+.orbit-step-icon svg {
+    width: 58px;
+    height: 58px;
+    color: var(--accent);
+    filter: drop-shadow(0 0 10px #dfa2ef70);
+}
+
+/* Orbit Ring */
+
+.orbit-step-icon::before {
+    content: "";
+    position: absolute;
+
+    width: 125px;
+    height: 38px;
+
+    border: 1px solid #dfa2ef90;
+    border-radius: 50%;
+
+    transform: rotate(-20deg);
+    z-index: -1;
+
+    box-shadow: 0 0 15px #dfa2ef20;
+}
+
+/* Glowing Star */
+
+.orbit-step-icon::after {
+    content: "✦";
+    position: absolute;
+
+    right: 12px;
+    top: 30px;
+
+    font-size: 20px;
+    color: #fff;
+
+    text-shadow:
+        0 0 8px #dfa2ef,
+        0 0 16px #dfa2ef;
+}
+
+/* =========================
+   STEP TEXT
+========================= */
+
+.orbit-step-content {
+    flex: 1;
+    min-width: 0;
+
+    padding: 12px 0 12px 32px;
+    border-left: 1px solid #826d8980;
+}
+
+.orbit-step-content h3 {
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.orbit-step-content p {
+    font-size: clamp(14px, 1.5vw, 17px);
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes orbitFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orbit-panel {
+        animation: none !important;
+    }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+    .orbit-tabs {
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .orbit-tabs label {
+        padding: 11px 10px;
+        font-size: 13px;
+    }
+
+    .orbit-panels {
+        margin-top: 20px;
+    }
+
+    .orbit-panel {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 10px;
+        text-align: center;
+    }
+
+    .orbit-step-icon {
+        height: 90px;
+    }
+
+    .orbit-step-content {
+        border-left: none;
+        padding: 0;
+    }
+
+    .orbit-step-content h3 {
+        font-size: 23px;
+    }
 }
