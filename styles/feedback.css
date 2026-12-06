@@ -1,0 +1,246 @@
+
+/* =========================
+   FEEDBACK SECTION
+========================= */
+
+#feedback {
+    position: relative;
+    overflow: hidden;
+}
+
+#feedback .feedback-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 12px 20px 48px;
+
+    text-align: center;
+}
+
+/* =========================
+   COSMIC ART
+========================= */
+
+.feedback-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+
+    width: 200px;
+    height: 130px;
+    margin-bottom: 20px;
+
+    isolation: isolate;
+}
+
+/* Background Glow */
+
+.feedback-art::before {
+    content: "";
+    position: absolute;
+    inset: -30px;
+
+    background: radial-gradient(
+        ellipse at center,
+        #b66bd52b,
+        transparent 70%
+    );
+
+    filter: blur(18px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Orbit Ring */
+
+.feedback-orbit {
+    position: absolute;
+    width: 185px;
+    height: 65px;
+
+    border: 1px solid #dfa2ef80;
+    border-radius: 50%;
+
+    transform: rotate(-22deg);
+
+    box-shadow:
+        0 0 12px #dfa2ef30,
+        inset 0 0 10px #dfa2ef15;
+
+    z-index: -1;
+}
+
+/* Icon */
+
+#feedback .feedback-icon {
+    display: block;
+
+    width: 64px;
+    height: 64px;
+    max-width: 64px;
+    max-height: 64px;
+
+    color: #dfa2ef;
+
+    filter: drop-shadow(0 0 12px #dfa2ef65);
+}
+
+/* Decorative Stars */
+
+.feedback-star {
+    position: absolute;
+    color: #fff;
+
+    text-shadow:
+        0 0 10px #dfa2ef,
+        0 0 22px #dfa2ef;
+}
+
+.feedback-star.star-one {
+    top: 22px;
+    right: 12px;
+    font-size: 26px;
+}
+
+.feedback-star.star-two {
+    bottom: 18px;
+    left: 15px;
+    font-size: 17px;
+}
+
+/* =========================
+   TYPOGRAPHY
+========================= */
+
+.feedback-content h3 {
+    font-family: var(--serif, Georgia, serif);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.2;
+
+    color: #f7eff9;
+    margin: 0 0 18px;
+}
+
+.feedback-description {
+    max-width: 540px;
+
+    font-size: 16px;
+    line-height: 1.75;
+    color: #cbbdd2;
+
+    margin: 0 0 28px;
+}
+
+/* =========================
+   FEEDBACK BUTTON
+========================= */
+
+#feedback .feedback-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 15px 28px;
+
+    border-radius: 10px;
+
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+
+    background: #dfa2ef;
+    color: #19131e;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+#feedback .feedback-button svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+#feedback .feedback-button:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 0 25px #dfa2ef40,
+        0 10px 25px #00000030;
+}
+
+/* Small Note */
+
+.feedback-note {
+    margin: 20px 0 0;
+
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a99bad;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+
+    #feedback .feedback-content {
+        padding: 5px 12px 32px;
+    }
+
+    #feedback .feedback-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 200px;
+    height: 130px;
+    margin: 0 auto 20px;
+    }
+
+    #feedback .feedback-art svg {
+        display: block;
+        width: 64px !important;
+        height: 64px !important;
+        max-width: 64px;
+        max-height: 64px;
+    }
+
+    #feedback .feedback-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .feedback-description {
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    #feedback .feedback-button {
+        padding: 13px 24px;
+        font-size: 14px;
+    }
+
+    .feedback-note {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #feedback .feedback-button {
+        transition: none;
+    }
+
+    #feedback .feedback-button:hover {
+        transform: none;
+    }
+}
