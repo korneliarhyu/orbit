@@ -425,3 +425,21 @@
         transform: none;
     }
 }
+
+/* Keep feature labels visible next to their icons. */
+#showcase .showcase-points > li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+#showcase .showcase-points .showcase-point-text {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #f0e5f4;
+    visibility: visible;
+    opacity: 1;
+    white-space: normal;
+    overflow-wrap: break-word;
+}

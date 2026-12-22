@@ -152,3 +152,27 @@
     padding: 8px 12px;
   }
 }
+
+/* Sticky homepage navigation */
+#home.site {
+  overflow: clip;
+}
+
+#home.site > [data-section="header"] {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(25, 19, 30, 0.96);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html:has(#home.site) {
+  scroll-padding-top: 110px;
+}
+
+@media (max-width: 1050px) {
+  html:has(#home.site) {
+    scroll-padding-top: 96px;
+  }
+}

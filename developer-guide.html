@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#19131e" name="theme-color"/>
+  <meta content="Explore the ideas, product decisions, character design, visual language, and AI conversation experience behind ORBIT." name="description"/>
+  <title>
+   Developer Docs — ORBIT Documentation
+  </title>
+  <link href="styles/main.css" rel="stylesheet"/>
+  <link href="styles/documentation.css?v=0.2" rel="stylesheet"/>
+  <script defer="" src="scripts/documentation.js">
+  </script>
+ </head>
+ <body class="docs-page" id="top">
+  <a class="doc-skip" href="#docs-content">
+   Skip to documentation
+  </a>
+  <header aria-label="Site header" class="header wrap">
+   <a aria-label="ORBIT home" class="logo" href="index.html">
+    <img alt="ORBIT" height="40" src="assets/orbit_wordmark.png" width="126"/>
+   </a>
+   <button aria-controls="nav" aria-expanded="false" aria-label="Open navigation" class="menu-toggle">
+    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+     <path d="M4 6h16M4 12h16M4 18h16">
+     </path>
+    </svg>
+   </button>
+   <nav aria-label="Main navigation" class="nav" id="nav">
+    <a class="nav-link" href="index.html">
+     Home
+    </a>
+    <a class="nav-link" href="index.html#showcase">
+     Inside ORBIT
+    </a>
+    <a class="nav-link" href="index.html#how-it-works">
+     How it works
+    </a>
+    <a class="nav-link active" href="player-guide.html">
+     Documentation
+    </a>
+   </nav>
+  </header>
+  <main class="doc-main wrap" id="docs-content">
+   <div class="doc-breadcrumb">
+    <a href="index.html">
+     Home
+    </a>
+    <span aria-hidden="true">
+     /
+    </span>
+    <span>
+     Documentation
+    </span>
+    <span aria-hidden="true">
+     /
+    </span>
+    <span aria-current="page">
+     Developer Docs
+    </span>
+   </div>
+   <div class="doc-hero">
+    <div class="doc-hero-copy">
+     <p class="doc-eyebrow">
+      <span aria-hidden="true">
+       ✦
+      </span>
+      ORBIT / DOCUMENTATION
+     </p>
+     <h1>
+      Developer Docs
+      <span>
+       .
+      </span>
+     </h1>
+     <p>
+      Explore the ideas, product decisions, character design, visual language, and AI conversation experience behind ORBIT.
+     </p>
+     <div class="doc-meta">
+      <span>
+       ANDROID BETA
+      </span>
+      <span>
+       BETA-V.01.12.2026
+      </span>
+     </div>
+    </div>
+    <div aria-hidden="true" class="doc-orbit">
+     <div>
+     </div>
+     <div>
+     </div>
+     <span>
+      ✦
+     </span>
+    </div>
+   </div>
+   <nav aria-label="Documentation editions" class="doc-tabs">
+    <a href="player-guide.html">
+     <span aria-hidden="true" class="tab-icon">
+      ◈
+     </span>
+     <span>
+      <strong>
+       Player Guide
+      </strong>
+      <small>
+       Explore &amp; get started
+      </small>
+     </span>
+    </a>
+    <a aria-current="page" href="developer-guide.html">
+     <span aria-hidden="true" class="tab-icon">
+      &lt;/&gt;
+     </span>
+     <span>
+      <strong>
+       Developer Docs
+      </strong>
+      <small>
+       Product &amp; system design
+      </small>
+     </span>
+    </a>
+   </nav>
+   <div class="doc-layout">
+    <aside class="doc-sidebar">
+     <p class="doc-sidebar-title">
+      ON THIS PAGE
+     </p>
+     <nav aria-label="Table of contents" class="doc-toc">
+      <a href="#overview">
+       Project vision
+      </a>
+      <a href="#research">
+       Research &amp; product direction
+      </a>
+      <a href="#persona-design">
+       Persona &amp; worldbuilding
+      </a>
+      <a href="#npc-design">
+       NPC character design
+      </a>
+      <a href="#matching-design">
+       Discovery &amp; matching
+      </a>
+      <a href="#ai-design">
+       AI &amp; conversation design
+      </a>
+      <a href="#experience-design">
+       Experience &amp; system design
+      </a>
+     </nav>
+     <div class="doc-side-note">
+      ORBIT is still evolving.
+      <br/>
+      Beta documentation may change.
+     </div>
+    </aside>
+    <article aria-label="Product and System Design Documentation" class="doc-article">
+     <section aria-labelledby="overview-title" class="doc-section" id="overview">
+      <span class="doc-index">
+       01 / PRODUCT DESIGN
+      </span>
+      <h2 id="overview-title">
+       Project vision
+      </h2>
+      <p class="doc-lead">
+       A fictional universe built around conversation.
+      </p>
+      <p>
+       ORBIT is an Android-first AI relationship simulation, developed as a solo project by Kornelia Febriany Dwi Rahayu using AI-assisted development. It combines the familiar rhythm of a dating app with fictional characters, allowing players to explore connection, curiosity and self-expression without matching with real people.
+      </p>
+      <h3>
+       Design objectives
+      </h3>
+      <div class="doc-design-grid">
+       <div>
+        <strong>
+         01 / Familiar
+        </strong>
+        <p>
+         Use recognizable discovery, matching and messaging patterns to reduce the learning curve.
+        </p>
+       </div>
+       <div>
+        <strong>
+         02 / Personal
+        </strong>
+        <p>
+         Allow players to create an identity and explore characters that appeal to them.
+        </p>
+       </div>
+       <div>
+        <strong>
+         03 / Immersive
+        </strong>
+        <p>
+         Build a coherent fictional universe with distinct personalities and a consistent visual language.
+        </p>
+       </div>
+       <div>
+        <strong>
+         04 / Transparent
+        </strong>
+        <p>
+         Make the fictional, AI-generated nature of the experience clear.
+        </p>
+       </div>
+      </div>
+      <aside class="doc-note">
+       <strong>
+        Design scope
+       </strong>
+       <p>
+        This document describes product intent, design decisions and the conceptual experience. It is not an API specification or a claim that every intended behavior is implemented in the current beta.
+       </p>
+      </aside>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="research-title" class="doc-section" id="research">
+      <span class="doc-index">
+       02 / PRODUCT DESIGN
+      </span>
+      <h2 id="research-title">
+       Research &amp; product direction
+      </h2>
+      <p class="doc-lead">
+       Designing around player preferences, not just model capabilities.
+      </p>
+      <p>
+       Early product exploration included a questionnaire about preferences for virtual romantic companions and experimentation with Indonesian-language conversation datasets. The research informed exploration of character appearance, personality, conversational tone and interaction style. No quantitative survey results are asserted here.
+      </p>
+      <div class="doc-table">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           Design question
+          </th>
+          <th>
+           Product response
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           How do players express their identity?
+          </td>
+          <td>
+           Fictional persona creation with a selectable origin sector and birthday.
+          </td>
+         </tr>
+         <tr>
+          <td>
+           How do they discover appealing characters?
+          </td>
+          <td>
+           Visually distinct NPC profiles and familiar swipe interactions.
+          </td>
+         </tr>
+         <tr>
+          <td>
+           What makes dialogue feel engaging?
+          </td>
+          <td>
+           Character-specific tone, contextual relevance and varied replies as design goals.
+          </td>
+         </tr>
+         <tr>
+          <td>
+           What encourages comfortable interaction?
+          </td>
+          <td>
+           Player-controlled participation, clear fictional framing and optional personalization.
+          </td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="persona-design-title" class="doc-section" id="persona-design">
+      <span class="doc-index">
+       03 / PRODUCT DESIGN
+      </span>
+      <div class="doc-feature">
+       <div class="doc-feature-heading">
+        <h2 id="persona-design-title">
+         Persona &amp; worldbuilding
+        </h2>
+        <p class="doc-lead">
+         Identity is part of the story, not an identity verification form.
+        </p>
+       </div>
+       <div class="doc-feature-body">
+        <p>
+         Players enter ORBIT through a fictional persona. The design separates the identity used in the experience from a real-world biography.
+        </p>
+        <ul>
+         <li>
+          <strong>
+           Username and gender:
+          </strong>
+          basic identity and self-expression.
+         </li>
+         <li>
+          <strong>
+           Origin sector:
+          </strong>
+          a fictional place of origin that connects the player to the shared universe.
+         </li>
+         <li>
+          <strong>
+           Fictional birthday:
+          </strong>
+          month and day provide a derived zodiac as a light personality motif, rather than a real birth date.
+         </li>
+        </ul>
+        <h3>
+         Design rationale
+        </h3>
+        <p>
+         These details create a sense of belonging without requiring a detailed real-world identity. Persona editing supports experimentation and gives the player control over how they appear inside ORBIT.
+        </p>
+       </div>
+       <figure class="doc-phone">
+        <a aria-label="Open full-size Persona editor" href="assets/edit_persona.png">
+         <img alt="Persona editor" height="2400" loading="lazy" src="assets/edit_persona.png" width="1080"/>
+        </a>
+        <figcaption>
+         Persona editor · UI preview
+        </figcaption>
+       </figure>
+      </div>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="npc-design-title" class="doc-section" id="npc-design">
+      <span class="doc-index">
+       04 / PRODUCT DESIGN
+      </span>
+      <div class="doc-feature">
+       <div class="doc-feature-heading">
+        <h2 id="npc-design-title">
+         NPC character design
+        </h2>
+        <p class="doc-lead">
+         Distinct characters rather than interchangeable chatbots.
+        </p>
+       </div>
+       <div class="doc-feature-body">
+        <p>
+         NPCs are fictional AI characters. The design treats appearance and personality as complementary aspects of character identity, with the goal of making discovery and conversation feel varied.
+        </p>
+        <div class="doc-table">
+         <table>
+          <thead>
+           <tr>
+            <th>
+             Design dimension
+            </th>
+            <th>
+             Role in the experience
+            </th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr>
+            <td>
+             Visual identity
+            </td>
+            <td>
+             Varied faces, hair, body types, poses and presentation to avoid repetitive character designs.
+            </td>
+           </tr>
+           <tr>
+            <td>
+             Character identity
+            </td>
+            <td>
+             A recognizable name and profile that introduce the character before conversation.
+            </td>
+           </tr>
+           <tr>
+            <td>
+             Personality
+            </td>
+            <td>
+             Distinct temperament, interests and communication style as the basis for dialogue.
+            </td>
+           </tr>
+           <tr>
+            <td>
+             Dialogue direction
+            </td>
+            <td>
+             Character-appropriate wording, pacing and reactions, without implying a real person is behind the profile.
+            </td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+        <p>
+         Character generation and evaluation should prioritize visual variety and personality consistency rather than producing a cast with the same appearance or voice.
+        </p>
+       </div>
+       <figure class="doc-phone">
+        <a aria-label="Open full-size NPC discovery profile" href="assets/discover-3.png">
+         <img alt="NPC discovery profile" height="2400" loading="lazy" src="assets/discover-3.png" width="1080"/>
+        </a>
+        <figcaption>
+         NPC discovery profile · UI preview
+        </figcaption>
+       </figure>
+      </div>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="matching-design-title" class="doc-section" id="matching-design">
+      <span class="doc-index">
+       05 / PRODUCT DESIGN
+      </span>
+      <h2 id="matching-design-title">
+       Discovery &amp; matching
+      </h2>
+      <p class="doc-lead">
+       A familiar interaction model with fictional characters.
+      </p>
+      <p>
+       Discovery is designed to give players a low-friction way to explore character profiles before initiating a conversation. The swipe interaction makes interest a deliberate choice.
+      </p>
+      <div aria-label="Conceptual journey: discover character, review profile, swipe left to continue browsing or swipe right to express interest, then chat when a match is available." class="architecture" role="img">
+       <div class="arch-node arch-main">
+        <strong>
+         Discover an NPC
+        </strong>
+        <span>
+         Review appearance and profile
+        </span>
+       </div>
+       <div class="arch-arrow">
+        ↓
+       </div>
+       <div class="arch-pair">
+        <div class="arch-node">
+         <strong>
+          Swipe left
+         </strong>
+         <span>
+          Skip and continue exploring
+         </span>
+        </div>
+        <div class="arch-node">
+         <strong>
+          Swipe right
+         </strong>
+         <span>
+          Express interest
+         </span>
+        </div>
+       </div>
+       <div class="arch-arrow">
+        ↓
+       </div>
+       <div class="arch-node arch-main">
+        <strong>
+         Match available?
+        </strong>
+        <span>
+         If matched, open a conversation
+        </span>
+       </div>
+       <div class="arch-caption">
+        Conceptual player journey · interest does not guarantee a match
+       </div>
+      </div>
+      <p>
+       The exact match probability, timing and eligibility rules are not specified in this public design guide. The intended experience is to make character discovery meaningful, without promising a match for every swipe.
+      </p>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="ai-design-title" class="doc-section" id="ai-design">
+      <span class="doc-index">
+       06 / PRODUCT DESIGN
+      </span>
+      <div class="doc-feature">
+       <div class="doc-feature-heading">
+        <h2 id="ai-design-title">
+         AI &amp; conversation design
+        </h2>
+        <p class="doc-lead">
+         Make each interaction feel like dialogue, not a generic assistant.
+        </p>
+       </div>
+       <div class="doc-feature-body">
+        <p>
+         The conversation interface is modeled on familiar social messaging. The AI is intended to respond in the context of a fictional character rather than as a general-purpose question-answering assistant.
+        </p>
+        <h3>
+         Dialogue design principles
+        </h3>
+        <ul>
+         <li>
+          <strong>
+           Character voice:
+          </strong>
+          vocabulary, emotional tone and response length should suit the NPC.
+         </li>
+         <li>
+          <strong>
+           Context:
+          </strong>
+          replies should address the player’s message and relevant conversation context.
+         </li>
+         <li>
+          <strong>
+           Natural pacing:
+          </strong>
+          avoid unnecessary repetition, exposition and overly formal assistant-style responses.
+         </li>
+         <li>
+          <strong>
+           Language:
+          </strong>
+          earlier experiments explored natural Indonesian dialogue; conversational fluency remains an evaluation goal.
+         </li>
+        </ul>
+        <h3>
+         Proactive interaction
+        </h3>
+        <p>
+         NPC-initiated messages and notifications are intended to extend the experience beyond a single chat session. The player should be free to respond or ignore messages; notification delivery is not guaranteed in beta.
+        </p>
+        <aside class="doc-note">
+         <strong>
+          AI limitations
+         </strong>
+         <p>
+          Generated responses can be inconsistent or inaccurate. Persistent memory, emotional progression and specific response timing are not guaranteed features.
+         </p>
+        </aside>
+       </div>
+       <figure class="doc-phone">
+        <a aria-label="Open full-size NPC conversation" href="assets/chat-screen1.png">
+         <img alt="NPC conversation" height="2400" loading="lazy" src="assets/chat-screen1.png" width="1080"/>
+        </a>
+        <figcaption>
+         NPC conversation · UI preview
+        </figcaption>
+       </figure>
+      </div>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <section aria-labelledby="experience-design-title" class="doc-section" id="experience-design">
+      <span class="doc-index">
+       07 / PRODUCT DESIGN
+      </span>
+      <h2 id="experience-design-title">
+       Experience &amp; system design
+      </h2>
+      <p class="doc-lead">
+       How the product’s major capabilities work together.
+      </p>
+      <p>
+       ORBIT is structured around a recurring experience: establish a persona, discover characters, express interest, chat when matched, and return to existing conversations. This is a conceptual design map, not a backend request flow.
+      </p>
+      <div aria-label="Player persona leads to discovery and matching, then conversation, with personalization and notifications supporting the experience." class="architecture" role="img">
+       <div class="arch-node arch-main">
+        <strong>
+         Player persona
+        </strong>
+        <span>
+         Identity within the universe
+        </span>
+       </div>
+       <div class="arch-arrow">
+        ↓
+       </div>
+       <div class="arch-node arch-main">
+        <strong>
+         Discovery &amp; matching
+        </strong>
+        <span>
+         Character selection and interest
+        </span>
+       </div>
+       <div class="arch-arrow">
+        ↓
+       </div>
+       <div class="arch-node arch-main">
+        <strong>
+         AI conversation
+        </strong>
+        <span>
+         Character-based dialogue
+        </span>
+       </div>
+       <div class="arch-arrow">
+        ↓
+       </div>
+       <div class="arch-pair">
+        <div class="arch-node">
+         <strong>
+          Personalization
+         </strong>
+         <span>
+          Make the experience your own
+         </span>
+        </div>
+        <div class="arch-node">
+         <strong>
+          Notifications
+         </strong>
+         <span>
+          Optional return to conversation
+         </span>
+        </div>
+       </div>
+      </div>
+      <h3>
+       Design boundaries
+      </h3>
+      <p>
+       Players interact with AI-generated fictional characters, not a human dating network. ORBIT should support self-directed use, avoid confusing AI with real people, and discourage sharing sensitive information in fictional personas or messages.
+      </p>
+      <a class="doc-top" href="#top">
+       Back to top ↑
+      </a>
+     </section>
+     <div class="doc-next">
+      <div>
+       <span>
+        EXPLORE THE OTHER GUIDE
+       </span>
+       <strong>
+        Player Guide
+       </strong>
+      </div>
+      <a class="button secondary doc-button" href="player-guide.html">
+       Read guide →
+      </a>
+     </div>
+    </article>
+   </div>
+  </main>
+  <footer class="doc-footer wrap">
+   <a href="index.html">
+    <img alt="ORBIT home" height="40" src="assets/orbit_wordmark.png" width="126"/>
+   </a>
+   <p>
+    © 2026 ORBIT. All rights reserved.
+   </p>
+   <nav aria-label="Footer navigation">
+    <a href="player-guide.html">
+     Player Guide
+    </a>
+    <a href="developer-guide.html">
+     Developer Docs
+    </a>
+    <a href="index.html#feedback">
+     Feedback
+    </a>
+   </nav>
+  </footer>
+ </body>
+</html>
