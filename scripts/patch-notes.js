@@ -5,7 +5,7 @@
   const filters = [...document.querySelectorAll("[data-filter]")];
   const t = value => window.orbitI18n.t(value);
   const labels = {major: "Major update", hotfix: "Hotfix", dev: "Dev notes"};
-  let notes = [], active = "all", opened = null, previousFocus = null;
+  let notes = [], active = "all", opened = null, previousFocus = null, loadState = "loading";
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -140,7 +140,9 @@
   }
   window.addEventListener("hashchange",fromHash);
   document.addEventListener("orbit:languagechange", () => {
-    if (notes.length) render();
+    if (loadState === "ready") render();
+    else status.textContent = t(loadState === "loading" ? "Loading updates…" : "Unable to load updates. Please refresh the page.");
+    $("#pn-copy-status").textContent = "";
     if (opened) {
       const trigger = feed.querySelector(`[data-note-id="${opened.id}"]`);
       if (trigger) previousFocus = trigger;
@@ -158,11 +160,13 @@
         if (!valid(n) || seen.has(n.id)) return false;
         seen.add(n.id); return true;
       }).sort((a,b) => (b.date || "").localeCompare(a.date || ""));
-      render(); fromHash();
+      loadState = "ready"; render(); fromHash();
     } catch (error) {
+      loadState = "error";
       console.error("Patch notes:", error);
       status.textContent = t("Unable to load updates. Please refresh the page.");
     }
   }
+  status.textContent = t("Loading updates…");
   load();
 })();

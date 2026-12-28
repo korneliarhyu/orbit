@@ -11,7 +11,16 @@
   const status = byId('pn-release-status');
   const download = byId('pn-release-download');
   const retry = byId('pn-release-retry');
-  let running = false;
+  let running = false, release = null, failed = false;
+  function render() {
+    name.textContent = t(release ? release.releaseName : 'ORBIT for Android');
+    meta.textContent = release ? `${t('Version')} ${release.version} (${release.build}) · ${t('Android APK')} · ${(release.apkBytes / 1048576).toFixed(1)} MiB` : t('Android APK');
+    if (release) download.href = new URL(release.apkPath, manifest).href;
+    else download.removeAttribute('href');
+    download.hidden = !release;
+    retry.hidden = !failed || running;
+    status.textContent = t(release ? '' : failed ? 'Latest release is temporarily unavailable.' : 'Checking latest release…');
+  }
   function parse(m) {
     const text = (x, max) => typeof x === 'string' && x.trim().length > 0 && x.length <= max;
     if (!m || m.schema !== 1 || m.packageName !== 'com.example.orbit' ||
@@ -28,6 +37,7 @@
   async function refresh() {
     if (running) return;
     running = true;
+    render();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
@@ -35,27 +45,19 @@
         cache: 'no-store', credentials: 'omit', redirect: 'error', signal: controller.signal
       });
       if (!response.ok) throw new Error('Release unavailable');
-      const m = parse(await response.json());
-      name.textContent = t(m.releaseName);
-      meta.textContent = `${t('Version')} ${m.version} (${m.build}) · ${t('Android APK')} · ${(m.apkBytes / 1048576).toFixed(1)} MiB`;
-      download.href = new URL(m.apkPath, manifest).href;
-      download.hidden = false;
-      status.textContent = '';
-      retry.hidden = true;
+      release = parse(await response.json());
+      failed = false;
     } catch (_) {
-      download.removeAttribute('href');
-      download.hidden = true;
-      name.textContent = t('ORBIT for Android');
-      meta.textContent = t('Android APK');
-      status.textContent = t('Latest release is temporarily unavailable.');
-      retry.hidden = false;
+      release = null;
+      failed = true;
     } finally {
       clearTimeout(timeout);
       running = false;
+      render();
     }
   }
   retry.addEventListener('click', refresh);
-  document.addEventListener('orbit:languagechange', refresh);
+  document.addEventListener('orbit:languagechange', render);
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);
