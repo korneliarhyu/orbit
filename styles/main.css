@@ -9,3 +9,54 @@
 @import url("./dialogs.css");
 @import url("./footer.css");
 @import url("./shared.css");
+
+/* ==================================
+   HERO — WHAT'S NEW
+================================== */
+.hero-whats-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 18px;
+
+    color: #dfa2ef;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.hero-whats-new:hover {
+    color: #faf4fc;
+}
+
+.hero-whats-new:focus-visible {
+    outline: 2px solid #dfa2ef;
+    outline-offset: 5px;
+    border-radius: 4px;
+}
+
+.update-sparkle {
+    font-size: 15px;
+}
+
+.update-arrow {
+    transition: transform 0.25s ease;
+}
+
+.hero-whats-new:hover .update-arrow {
+    transform: translateX(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-whats-new,
+    .update-arrow {
+        transition: none;
+    }
+
+    .hero-whats-new:hover .update-arrow {
+        transform: none;
+    }
+}
