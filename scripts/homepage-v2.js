@@ -29,35 +29,43 @@
     } finally { clearTimeout(timeout); }
   }
   let running = false;
-  let lastRelease = null;
+  let release = null, notes = [];
+  const download = $('#oh-download');
+  const downloadLabel = $('#oh-download-label');
+  function render() {
+    download.href = release ? new URL(release.apkPath, releaseUrl).href : 'patch-notes.html#latest-release';
+    downloadLabel.textContent = t(release ? 'Download for Android' : 'Check release availability');
+    if (release) {
+      label.textContent = t('Latest release');
+      title.textContent = t(release.releaseName);
+      const note = notes.find(n => n && n.version === release.version && text(n.summary,500));
+      summary.textContent = t(note ? note.summary : 'Discover the latest updates, improvements and fixes from ORBIT.');
+    } else {
+      const candidates = notes.filter(n => n && text(n.title,160) && text(n.summary,500) && typeof n.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date));
+      candidates.sort((a,b) => b.date.localeCompare(a.date));
+      const note = candidates[0];
+      label.textContent = t(note ? (note.status === 'preview' ? 'Release preview' : 'From the patch notes') : 'Latest from ORBIT');
+      title.textContent = t(note ? note.title : "Explore what's new");
+      summary.textContent = t(note ? note.summary : 'Read release notes, improvements, and updates from ORBIT.');
+    }
+    versionNodes.forEach(node => {
+      node.textContent = release ? `· v${release.version} (${(release.apkBytes / 1048576).toFixed(1)} MiB)` : '';
+      node.hidden = !release;
+    });
+  }
   async function refresh() {
     if (running) return;
     running=true;
     try {
       const [releaseResult,notesResult] = await Promise.allSettled([getJson(releaseUrl),getJson('data/patch-notes.json')]);
-      const notes = notesResult.status==='fulfilled' && Array.isArray(notesResult.value) ? notesResult.value : [];
-      const m = releaseResult.status==='fulfilled' && validate(releaseResult.value) ? releaseResult.value : null;
-      if (m) lastRelease=m;
-      if (m || lastRelease) {
-        const r=m||lastRelease;
-        label.textContent=t(m?'Latest release':'Last checked release');
-        title.textContent=t(r.releaseName);
-        const note=notes.find(n=>n && n.version===r.version && text(n.summary,500));
-        summary.textContent=note?t(note.summary):t('Discover the latest updates, improvements and fixes from ORBIT.');
-        versionNodes.forEach(node => {node.textContent=`· v${r.version} (${(r.apkBytes/1048576).toFixed(1)} MiB)`;node.hidden=false;});
-      } else {
-        const candidates=notes.filter(n=>n && text(n.title,160) && text(n.summary,500) && typeof n.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date));
-        candidates.sort((a,b)=>b.date.localeCompare(a.date));
-        const note=candidates[0];
-        if (note) {label.textContent=t(note.status==='preview'?'Release preview':'From the patch notes'); title.textContent=t(note.title); summary.textContent=t(note.summary);}
-        versionNodes.forEach(node=>{node.hidden=true;});
-      }
+      if (notesResult.status === 'fulfilled' && Array.isArray(notesResult.value)) notes = notesResult.value;
+      release = releaseResult.status === 'fulfilled' && validate(releaseResult.value) ? releaseResult.value : null;
+      render();
     } finally {running=false;}
   }
+  render();
   refresh();
-  document.addEventListener('orbit:languagechange', () => {
-    refresh();
-  });
+  document.addEventListener('orbit:languagechange', render);
   window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh();});
   window.setInterval(()=>{if(!document.hidden) refresh();},60000);

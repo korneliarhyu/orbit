@@ -78,6 +78,7 @@
     "Every connection": "Setiap hubungan",
     "begins somewhere.": "berawal dari suatu tempat.",
     "Somewhere in the universe, someone is waiting for you.": "Di suatu tempat di alam semesta, seseorang sedang menunggumu.",
+    "Check release availability": "Cek ketersediaan rilis",
     "Download for Android": "Unduh untuk Android",
     "Android APK": "APK Android",
     "Beta access": "Akses beta",

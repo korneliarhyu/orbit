@@ -26,9 +26,9 @@
       <section class="pn-release" id="latest-release" aria-labelledby="pn-release-heading">
         <div class="pn-release-copy">
           <p class="pn-release-label" id="pn-release-heading">Latest Release</p>
-          <h2 id="pn-release-name">ORBIT for Android</h2>
-          <p class="pn-release-meta" id="pn-release-meta">Android APK</p>
-          <p class="pn-release-status" id="pn-release-status" role="status" aria-live="polite">Checking latest release…</p>
+          <h2 id="pn-release-name" data-i18n-ignore>ORBIT for Android</h2>
+          <p class="pn-release-meta" id="pn-release-meta" data-i18n-ignore>Android APK</p>
+          <p class="pn-release-status" id="pn-release-status" data-i18n-ignore role="status" aria-live="polite">Checking latest release…</p>
         </div>
         <div class="pn-release-actions">
           <a class="pn-release-download" id="pn-release-download" hidden>
@@ -45,8 +45,8 @@
         <button type="button" data-filter="hotfix" aria-pressed="false">Hotfixes</button>
         <button type="button" data-filter="dev" aria-pressed="false">Dev Notes</button>
       </div>
-      <p class="pn-status" id="pn-status" role="status" aria-live="polite">Loading updates…</p>
-      <div id="pn-feed"></div>
+      <p class="pn-status" id="pn-status" data-i18n-ignore role="status" aria-live="polite">Loading updates…</p>
+      <div id="pn-feed" data-i18n-ignore></div>
       <noscript><p>Enable JavaScript to browse patch notes.</p></noscript>
     </main>
     <footer class="wrap pn-footer">
@@ -58,15 +58,15 @@
     <div class="pn-dialog-inner">
       <button class="pn-close" type="button" aria-label="Close patch note" autofocus>×</button>
       <header class="pn-detail-header">
-        <span class="pn-tag" id="pn-detail-category"></span>
-        <h2 id="pn-detail-title"></h2>
-        <p class="pn-meta" id="pn-detail-meta"></p>
+        <span class="pn-tag" id="pn-detail-category" data-i18n-ignore></span>
+        <h2 id="pn-detail-title" data-i18n-ignore></h2>
+        <p class="pn-meta" id="pn-detail-meta" data-i18n-ignore></p>
       </header>
-      <div id="pn-detail-body" class="pn-detail-body"></div>
+      <div id="pn-detail-body" data-i18n-ignore class="pn-detail-body"></div>
       <div class="pn-detail-footer">
         <button type="button" class="pn-secondary" id="pn-copy">Copy link</button>
         <button type="button" class="pn-secondary" id="pn-back">Back to patch notes</button>
-        <span role="status" id="pn-copy-status"></span>
+        <span role="status" id="pn-copy-status" data-i18n-ignore></span>
       </div>
     </div>
   </dialog>
