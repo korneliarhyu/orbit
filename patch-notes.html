@@ -6,30 +6,39 @@
   <meta name="theme-color" content="#19131e">
   <meta name="description" content="Explore ORBIT's latest updates, improvements and fixes.">
   <title>Patch Notes — ORBIT</title>
-  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/main.css?v=0.3">
   <link rel="stylesheet" href="styles/patch-notes.css">
+  <link rel="stylesheet" href="styles/language-switcher.css">
+  <script defer src="scripts/navigation.js?v=0.3"></script>
+  <script defer src="data/locales.js"></script>
+  <script defer src="scripts/i18n.js"></script>
   <script defer src="scripts/patch-notes.js"></script>
+  <script defer src="scripts/website-release.js"></script>
 </head>
 <body class="pn-page">
   <div class="site">
-    <header class="header wrap">
-  <a class="logo" href="index.html" aria-label="ORBIT home">
-    <img src="assets/orbit_wordmark.png" alt="ORBIT" width="126" height="40">
-  </a>
-  <button class="menu-toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open navigation">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
-  <nav class="nav" id="nav" aria-label="Main navigation">
-    <a class="nav-link" href="index.html">Home</a>
-    <a class="nav-link active" aria-current="page" href="patch-notes.html">Patch Notes</a>
-    <a class="nav-link" href="player-guide.html">Documentation</a>
-  </nav>
-</header>
+    <orbit-navigation active="patch-notes"></orbit-navigation>
     <main id="main-content" class="wrap pn-main">
       <div class="pn-heading">
         <h1>Patch Notes</h1>
         <p>Latest updates, improvements, and fixes from ORBIT.</p>
       </div>
+      <section class="pn-release" id="latest-release" aria-labelledby="pn-release-heading">
+        <div class="pn-release-copy">
+          <p class="pn-release-label" id="pn-release-heading">Latest Release</p>
+          <h2 id="pn-release-name">ORBIT for Android</h2>
+          <p class="pn-release-meta" id="pn-release-meta">Android APK</p>
+          <p class="pn-release-status" id="pn-release-status" role="status" aria-live="polite">Checking latest release…</p>
+        </div>
+        <div class="pn-release-actions">
+          <a class="pn-release-download" id="pn-release-download" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
+            Download for Android
+          </a>
+          <button class="pn-secondary" type="button" id="pn-release-retry" hidden>Retry</button>
+        </div>
+        <noscript><p>Enable JavaScript to check the latest APK.</p></noscript>
+      </section>
       <div class="pn-filters" role="group" aria-label="Filter updates">
         <button type="button" data-filter="all" aria-pressed="true">All Updates</button>
         <button type="button" data-filter="major" aria-pressed="false">Major Updates</button>

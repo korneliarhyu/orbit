@@ -50,3 +50,66 @@
 .pn-page.pn-modal-open { overflow: hidden; }
 @media (max-width: 800px) { .pn-page .pn-main { width: calc(100% - 40px); padding-block: 36px 52px; } .pn-card { gap: 14px; } }
 @media (max-width: 540px) { .pn-page .pn-main { width: calc(100% - 32px); } .pn-filters { gap: 5px; } .pn-filters button { padding: 8px 10px; font-size: 12px; } .pn-card { grid-template-columns: 95px minmax(0,1fr); gap: 12px; padding: 10px; align-items: start; } .pn-thumb { aspect-ratio: 1; } .pn-thumb span { font-size: 9px; letter-spacing: .12em; } .pn-chevron { display: none; } .pn-card-title { font-size: 19px; } .pn-summary { font-size: 13px; } .pn-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); } }
+
+/* Latest APK — independent of the patch notes feed. */
+.pn-release { display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid var(--pn-border); border-radius: 5px; padding: 24px; background: var(--pn-panel); margin-bottom: 30px; scroll-margin-top: 100px; }
+.pn-release-copy { min-width: 0; }
+.pn-release-label { color: var(--accent); font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .16em; margin: 0 0 9px; }
+.pn-release h2 { font: 400 clamp(23px, 3vw, 30px)/1.2 var(--serif); margin: 0 0 8px; overflow-wrap: anywhere; }
+.pn-release-meta, .pn-release-status { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.pn-release-status:not(:empty) { margin-top: 8px; }
+.pn-release-status:empty { display: none; }
+.pn-release-actions { flex-shrink: 0; }
+.pn-release-download { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent); color: var(--bg); border: 1px solid transparent; border-radius: 5px; padding: 12px 18px; font: 600 14px/1.4 var(--sans); text-decoration: none; transition: opacity .15s; }
+.pn-release-download:hover { opacity: .9; }
+.pn-release [hidden] { display: none !important; }
+.pn-release-download:focus-visible, .pn-release button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 680px) { .pn-release { flex-direction: column; align-items: stretch; padding: 18px; gap: 16px; } .pn-release-download { width: 100%; } }
+
+/* Compact outline CTA, matching the homepage release banner. */
+.pn-page .pn-release {
+  border-radius: 15px;
+}
+.pn-page .pn-release-actions {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.pn-page .pn-release-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  min-height: 46px;
+  padding: 10px 18px;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid #96759e;
+  border-radius: 10px;
+  font: 600 14px/1.4 var(--sans);
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* The site-wide SVG style must not enlarge this icon. */
+.pn-page .pn-release-download svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  flex: 0 0 18px;
+}
+.pn-page .pn-release-download:hover {
+  background: rgba(223, 162, 239, .08);
+  border-color: var(--accent);
+  opacity: 1;
+}
+@media (max-width: 680px) {
+  .pn-page .pn-release-download { width: 100%; }
+}
+@media (max-width: 350px) {
+  .pn-page .pn-release-download { white-space: normal; }
+}

@@ -17,7 +17,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: 84px;
 }
 
 body {
@@ -66,7 +66,7 @@ svg {
 }
 
 .site {
-  overflow: hidden;
+  overflow: clip;
   min-height: 100vh;
   background: radial-gradient(ellipse at 96% 12%,#63236d35 0,transparent 24%),radial-gradient(ellipse at 49% 29%,#54215f20 0,transparent 21%),radial-gradient(ellipse at 8% 99%,#65257932 0,transparent 14%),radial-gradient(ellipse at 82% 98%,#67267128 0,transparent 15%);
 }
@@ -103,8 +103,7 @@ svg {
   }
 }
 
-/* Keep the page sections stacked vertically. */
-.site, .site > main, [data-section] {
+.site, .site > main {
   display: block;
   min-width: 0;
 }

@@ -1,6 +1,5 @@
 /* ORBIT documentation — uses the landing site's existing design tokens. */
 .docs-page { background: radial-gradient(ellipse at 90% 8%, #54215f28, transparent 32%), var(--bg); line-height:1.65; }
-.docs-page .header { line-height:1.4; }
 .doc-skip { position:absolute; left:12px; top:-100px; background:var(--accent); color:#19131e; padding:10px 16px; z-index:100; }
 .doc-skip:focus { top:10px; }
 .doc-main { max-width:1120px; }
@@ -98,7 +97,7 @@
 .doc-footer nav { display:flex; flex-wrap:wrap; gap:14px; }
 .doc-footer a:hover { color:var(--accent); }
 @media(max-width:950px){.doc-layout{grid-template-columns:185px minmax(0,1fr);gap:26px}.doc-split{grid-template-columns:minmax(0,1fr) minmax(125px,155px);gap:17px}.doc-orbit{opacity:.4}.doc-hero{padding:35px}}
-@media(max-width:800px){.doc-layout{display:block}.doc-sidebar{position:static;max-height:none;padding:12px 15px;margin-bottom:28px;border:1px solid #826d8966;border-radius:12px;background:#241b2c}.doc-toc{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-toc a{padding:7px 9px}.doc-side-note{display:none}.doc-hero{padding:29px 25px}.doc-orbit{opacity:.2;width:45%}.doc-tabs{margin-bottom:22px}.doc-footer{flex-wrap:wrap}.doc-footer nav{width:100%}.docs-page .nav{line-height:1.4}}
+@media(max-width:800px){.doc-layout{display:block}.doc-sidebar{position:static;max-height:none;padding:12px 15px;margin-bottom:28px;border:1px solid #826d8966;border-radius:12px;background:#241b2c}.doc-toc{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-toc a{padding:7px 9px}.doc-side-note{display:none}.doc-hero{padding:29px 25px}.doc-orbit{opacity:.2;width:45%}.doc-tabs{margin-bottom:22px}.doc-footer{flex-wrap:wrap}.doc-footer nav{width:100%}}
 @media(max-width:500px){.doc-hero{padding:25px 20px}.doc-hero-copy>p:not(.doc-eyebrow){font-size:15px}.doc-orbit{display:none}.doc-meta{gap:7px 11px;font-size:9px}.doc-tabs{gap:8px}.doc-tabs a{padding:11px;gap:8px}.doc-tabs .tab-icon{display:none}.doc-tabs strong{font-size:13px}.doc-tabs small{font-size:11px}.doc-split{display:block}.doc-phone{margin:18px auto}.doc-phone a{max-width:190px}.doc-tech{grid-template-columns:1fr 1fr}.doc-section{margin-bottom:25px;padding-bottom:25px}.doc-table td,.doc-table th{padding:9px 8px}.arch-grid{gap:6px}.arch-node{padding:10px 5px}.arch-node strong{font-size:12px}.arch-node span{font-size:10px}.doc-next{padding:15px;flex-wrap:wrap}.doc-footer{gap:12px}.doc-breadcrumb{font-size:11px;gap:6px}}
 
 
@@ -137,19 +136,11 @@
   .doc-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Sticky navigation — Player Guide and Developer Docs */
+/* Documentation anchor offsets follow the shared site header. */
 html:has(body.docs-page) {
-  --doc-header-height: 86px;
+  --doc-header-height: 84px;
   --doc-header-offset: calc(var(--doc-header-height) + 24px);
   scroll-padding-top: var(--doc-header-offset);
-}
-.docs-page > .header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(25, 19, 30, 0.96);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 .docs-page .doc-sidebar {
   top: var(--doc-header-offset);
@@ -157,10 +148,9 @@ html:has(body.docs-page) {
 }
 .docs-page .doc-section { scroll-margin-top: 0; }
 .docs-page .doc-skip { z-index: 101; }
-@media (max-width: 1050px) {
-  html:has(body.docs-page) { --doc-header-height: 64px; }
-}
 @media (max-width: 800px) {
-  html:has(body.docs-page) { --doc-header-height: 72px; }
   .docs-page .doc-sidebar { top: auto; max-height: none; }
+}
+@media (max-width: 760px) {
+  html:has(body.docs-page) { --doc-header-height: 68px; }
 }

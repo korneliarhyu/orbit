@@ -3,27 +3,9 @@
   const $ = selector => document.querySelector(selector);
   const feed = $("#pn-feed"), status = $("#pn-status"), dialog = $("#pn-dialog");
   const filters = [...document.querySelectorAll("[data-filter]")];
-  const nav = $("#nav"), toggle = $(".menu-toggle");
+  const t = value => window.orbitI18n.t(value);
   const labels = {major: "Major update", hotfix: "Hotfix", dev: "Dev notes"};
   let notes = [], active = "all", opened = null, previousFocus = null;
-
-  function closeNav() {
-    nav.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "Open navigation");
-  }
-  toggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  });
-  nav.querySelectorAll("a").forEach(a => a.addEventListener("click", closeNav));
-  document.addEventListener("click", e => {
-    if (!nav.contains(e.target) && !toggle.contains(e.target)) closeNav();
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && nav.classList.contains("open")) { closeNav(); toggle.focus(); }
-  });
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -32,12 +14,13 @@
     return node;
   }
   function category(note) {
-    return note.status === "preview" ? "Release preview" : labels[note.category];
+    return t(note.status === "preview" ? "Release preview" : labels[note.category]);
   }
   function dateLabel(note) {
-    if (note.dateLabel) return note.dateLabel;
-    if (!note.date) return "Date not specified";
-    return new Intl.DateTimeFormat("en-US", {year:"numeric", month:"long", day:"numeric", timeZone:"UTC"})
+    if (note.dateLabel) return t(note.dateLabel);
+    if (!note.date) return t("Date not specified");
+    const language = window.orbitI18n.getLocale() === "id" ? "id-ID" : "en-US";
+    return new Intl.DateTimeFormat(language, {year:"numeric", month:"long", day:"numeric", timeZone:"UTC"})
       .format(new Date(note.date + "T00:00:00Z"));
   }
   function valid(note) {
@@ -48,6 +31,7 @@
   function makeCard(note) {
     const card = el("button", "pn-card");
     card.type = "button";
+    card.dataset.noteId = note.id;
     card.setAttribute("aria-haspopup","dialog");
     const thumb = el("span","pn-thumb");
     thumb.setAttribute("aria-hidden","true");
@@ -61,17 +45,17 @@
       if (img.classList.contains("pn-art")) {
         img.classList.remove("pn-art");
         img.src = "assets/orbit_wordmark.png";
-        thumb.append(el("span", "", note.thumbnailLabel || category(note)));
+        thumb.append(el("span", "", t(note.thumbnailLabel || category(note))));
       } else { img.replaceWith(el("span", "", "ORBIT")); }
     });
     thumb.append(img);
-    if (!art) thumb.append(el("span","",note.thumbnailLabel || category(note)));
+    if (!art) thumb.append(el("span","",t(note.thumbnailLabel || category(note))));
     const copy = el("span","pn-card-copy");
     const meta = el("span","pn-card-meta");
     const tag = el("span","pn-tag",category(note));
     tag.dataset.preview = String(note.status === "preview");
     meta.append(tag,el("span","pn-version","v"+note.version));
-    copy.append(meta,el("span","pn-card-title",note.title),el("span","pn-summary",note.summary));
+    copy.append(meta,el("span","pn-card-title",t(note.title)),el("span","pn-summary",t(note.summary)));
     const arrow = el("span","pn-chevron","›");
     arrow.setAttribute("aria-hidden","true");
     card.append(thumb,copy,arrow);
@@ -81,7 +65,7 @@
   function render() {
     const selected = notes.filter(n => active === "all" || n.category === active);
     feed.replaceChildren();
-    status.textContent = selected.length ? "" : "No updates in this category yet.";
+    status.textContent = selected.length ? "" : t("No updates in this category yet.");
     let lastDate = null, group;
     selected.forEach(note => {
       const date = dateLabel(note);
@@ -104,29 +88,29 @@
     url.hash = id ? "note=" + id : "";
     history.replaceState(null,"",url);
   }
-  function openNote(note, trigger = null, writeHash = true) {
+  function openNote(note, trigger = null, writeHash = true, focusClose = true) {
     if (!dialog.open) previousFocus = trigger || document.activeElement;
     opened = note;
     $("#pn-detail-category").textContent = category(note);
     $("#pn-detail-category").dataset.preview = String(note.status === "preview");
-    $("#pn-detail-title").textContent = note.title;
+    $("#pn-detail-title").textContent = t(note.title);
     $("#pn-detail-meta").textContent = "v"+note.version+"  ·  "+dateLabel(note);
     $("#pn-copy-status").textContent = "";
     const body = $("#pn-detail-body");
     body.replaceChildren();
-    (Array.isArray(note.intro) ? note.intro : []).forEach(p => body.append(el("p","",p)));
+    (Array.isArray(note.intro) ? note.intro : []).forEach(p => body.append(el("p","",t(p))));
     (Array.isArray(note.sections) ? note.sections : []).forEach(section => {
       if (!section || !Array.isArray(section.items) || !section.items.length) return;
       const part = el("section"), list = el("ul");
-      part.append(el("h3","",section.title));
-      section.items.forEach(item => list.append(el("li","",item)));
+      part.append(el("h3","",t(section.title)));
+      section.items.forEach(item => list.append(el("li","",t(item))));
       part.append(list); body.append(part);
     });
     if (writeHash) updateHash(note.id);
     document.body.classList.add("pn-modal-open");
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    $(".pn-close").focus();
+    if (focusClose) $(".pn-close").focus();
   }
   function closeNote() { if (dialog.open) dialog.close(); }
   $(".pn-close").addEventListener("click",closeNote);
@@ -144,9 +128,9 @@
     url.hash = "note=" + opened.id;
     try {
       await navigator.clipboard.writeText(url.href);
-      $("#pn-copy-status").textContent = "Link copied.";
+      $("#pn-copy-status").textContent = t("Link copied.");
     } catch {
-      $("#pn-copy-status").textContent = "Copy the URL from your address bar.";
+      $("#pn-copy-status").textContent = t("Copy the URL from your address bar.");
     }
   });
   function fromHash() {
@@ -155,6 +139,14 @@
     else if (dialog.open) closeNote();
   }
   window.addEventListener("hashchange",fromHash);
+  document.addEventListener("orbit:languagechange", () => {
+    if (notes.length) render();
+    if (opened) {
+      const trigger = feed.querySelector(`[data-note-id="${opened.id}"]`);
+      if (trigger) previousFocus = trigger;
+      openNote(opened, null, false, false);
+    }
+  });
   async function load() {
     try {
       const response = await fetch("data/patch-notes.json",{cache:"no-cache"});
@@ -169,7 +161,7 @@
       render(); fromHash();
     } catch (error) {
       console.error("Patch notes:", error);
-      status.textContent = "Unable to load updates. Please refresh the page.";
+      status.textContent = t("Unable to load updates. Please refresh the page.");
     }
   }
   load();

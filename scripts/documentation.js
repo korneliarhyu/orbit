@@ -1,24 +1,5 @@
-/* Documentation pages: responsive site navigation and active section links. */
+/* Documentation pages: active section links. */
 (() => {
-  const menu = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('#nav');
-  if (menu && nav) {
-    const close = () => {
-      nav.classList.remove('open');
-      menu.setAttribute('aria-expanded', 'false');
-      menu.setAttribute('aria-label', 'Open navigation');
-    };
-    menu.addEventListener('click', () => {
-      if (nav.classList.contains('open')) return close();
-      nav.classList.add('open');
-      menu.setAttribute('aria-expanded', 'true');
-      menu.setAttribute('aria-label', 'Close navigation');
-    });
-    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', close));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && nav.classList.contains('open')) { close(); menu.focus(); }
-    });
-  }
   const links = [...document.querySelectorAll('.doc-toc a')];
   const sections = [...document.querySelectorAll('.doc-section')];
   if (!links.length || !sections.length) return;
