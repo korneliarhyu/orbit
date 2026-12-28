@@ -1,415 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#19131e">
-
-    <title>ORBIT — Somewhere in the universe</title>
-
-    <link rel="stylesheet" href="./styles/main.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19131e">
+  <meta name="description" content="Meet someone new, explore different personalities, and discover where your connections might take you. ORBIT is an AI-powered social and dating simulation for Android.">
+  <title>ORBIT — Meet someone new</title>
+  <link rel="stylesheet" href="styles/homepage-v2.css">
+  <script defer src="scripts/homepage-v2.js"></script>
 </head>
-
-<body>
-
-    <div class="site" id="home">
-
-        <!-- Header -->
-        <div data-section="header"></div>
-
-        <main id="main-content">
-
-            <!-- Hero -->
-            <div data-section="hero"></div>
-
-            <!-- Showcase -->
-            <!-- Showcase is rendered directly to avoid the fragment loader. -->
-            <section aria-labelledby="showcase-heading" class="section wrap" id="showcase">
-             <!-- SECTION HEADING -->
-             <div class="section-heading">
-              <span class="rule">
-              </span>
-              <h2 id="showcase-heading">
-               Inside ORBIT
-              </h2>
-              <span class="rule right">
-              </span>
-             </div>
-             <p class="showcase-intro">
-              Meet the key features that make ORBIT your little universe
-                    for connection, imagination, and more.
-             </p>
-             <div class="showcase-list">
-              <!-- =====================
-                         01 — PERSONA
-                    ====================== -->
-              <article class="showcase-item">
-               <div class="showcase-media">
-                <div class="showcase-orbit">
-                </div>
-                <div class="showcase-phone">
-                 <img alt="ORBIT Profile" loading="lazy" src="assets/profile.png"/>
-                </div>
-               </div>
-               <div class="showcase-copy">
-                <span class="showcase-label">
-                 01 — Persona
-                </span>
-                <h3>
-                 Build your persona
-                </h3>
-                <p>
-                 Create your fictional identity, shape your vibe,
-                                and make your profile feel like your own
-                                little universe.
-                </p>
-                <ul class="showcase-points">
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <circle cx="12" cy="7" r="4">
-                    </circle>
-                    <path d="M4 21v-3a8 8 0 0 1 16 0v3Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Customize your profile
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="M4 6h16M4 12h16M4 18h16">
-                    </path>
-                    <path d="M8 3v6M16 9v6M10 15v6">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Add cosmic details
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="M12 2l2.8 7.2L22 12
-                                            l-7.2 2.8L12 22l-2.8-7.2
-                                            L2 12l7.2-2.8Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Express your personality
-                  </span>
-                 </li>
-                </ul>
-               </div>
-              </article>
-              <!-- =====================
-                         02 — CONVERSATIONS
-                    ====================== -->
-              <article class="showcase-item showcase-reverse">
-               <div class="showcase-media">
-                <div class="showcase-orbit">
-                </div>
-                <div class="showcase-phone">
-                 <img alt="ORBIT Conversations" loading="lazy" src="assets/chat-2.jpg"/>
-                </div>
-               </div>
-               <div class="showcase-copy">
-                <span class="showcase-label">
-                 02 — Conversations
-                </span>
-                <h3>
-                 More than small talk
-                </h3>
-                <p>
-                 From casual hellos to late-night deep talks,
-                                every conversation opens a new possibility.
-                </p>
-                <ul class="showcase-points">
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="M21 11.5a9 9 0 0 1-9 9
-                                            9 9 0 0 1-4-.9L3 21l1.4-4.5
-                                            A9 9 0 1 1 21 11.5Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Continue conversations naturally
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <circle cx="9" cy="7" r="4">
-                    </circle>
-                    <path d="M2 21v-3a7 7 0 0 1 14 0v3Z">
-                    </path>
-                    <path d="M17 3a4 4 0 0 1 0 8
-                                            M18 14a6 6 0 0 1 4 6">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   See your matches at a glance
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="M10 2l2.5 6.5L19 11
-                                            l-6.5 2.5L10 20l-2.5-6.5
-                                            L1 11l6.5-2.5Z">
-                    </path>
-                    <path d="M20 2v6M17 5h6
-                                            M20 16v6M17 19h6">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Explore different personalities
-                  </span>
-                 </li>
-                </ul>
-               </div>
-              </article>
-              <!-- =====================
-                         03 — DISCOVER
-                    ====================== -->
-              <article class="showcase-item">
-               <div class="showcase-media">
-                <div class="showcase-orbit">
-                </div>
-                <div class="showcase-phone">
-                 <img alt="ORBIT Discover" loading="lazy" src="assets/discover-2.png"/>
-                </div>
-               </div>
-               <div class="showcase-copy">
-                <span class="showcase-label">
-                 03 — Discover
-                </span>
-                <h3>
-                 Find your type
-                </h3>
-                <p>
-                 Discover characters that match your vibe,
-                                and explore connections that feel intriguing,
-                                fun, and unexpected.
-                </p>
-                <ul class="showcase-points">
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10">
-                    </circle>
-                    <path d="m16 8-2 6-6 2 2-6Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Browse personality profiles
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="M12 21 3.8 13
-                                            C-2 7 6 0 12 7
-                                            C18 0 26 7 20.2 13Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Find your match
-                  </span>
-                 </li>
-                 <li>
-                  <span class="showcase-icon">
-                   <svg viewbox="0 0 24 24">
-                    <path d="m13 2-10 12h8l-1 8
-                                            11-13h-9Z">
-                    </path>
-                   </svg>
-                  </span>
-                  <span class="showcase-point-text">
-                   Start with a simple hello
-                  </span>
-                 </li>
-                </ul>
-               </div>
-              </article>
-             </div>
-            </section>
-
-            <!-- How It Works -->
-            <!-- Render directly; do not fetch this section. -->
-<section id="how-it-works" class="section wrap"
-                aria-labelledby="steps-heading">
-
-                <div class="section-heading">
-                    <span class="rule"></span>
-                    <h2 id="steps-heading">How it works</h2>
-                    <span class="rule right"></span>
-                </div>
-
-                <div class="orbit-steps">
-
-                    <!-- STEP CONTROLS -->
-
-                    <input type="radio" name="orbit-step"
-                        id="orbit-step-1" checked>
-
-                    <input type="radio" name="orbit-step"
-                        id="orbit-step-2">
-
-                    <input type="radio" name="orbit-step"
-                        id="orbit-step-3">
-
-                    <input type="radio" name="orbit-step"
-                        id="orbit-step-4">
-
-                    <!-- PILL TABS -->
-
-                    <div class="orbit-tabs">
-
-                        <label for="orbit-step-1">
-                            <span>01</span> Create
-                        </label>
-
-                        <label for="orbit-step-2">
-                            <span>02</span> Find
-                        </label>
-
-                        <label for="orbit-step-3">
-                            <span>03</span> Say hi
-                        </label>
-
-                        <label for="orbit-step-4">
-                            <span>04</span> Explore
-                        </label>
-
-                    </div>
-
-                    <!-- STEP CONTENT -->
-
-                    <div class="orbit-panels">
-
-                        <!-- STEP 1 -->
-
-                        <div class="orbit-panel" data-step-panel="1">
-
-                            <div class="orbit-step-icon">
-                                <svg viewBox="0 0 48 48"
-                                    fill="none" stroke="currentColor"
-                                    stroke-width="1.7"
-                                    aria-hidden="true">
-                                    <circle cx="24" cy="14" r="8"/>
-                                    <path d="M9 41v-5a15 15 0 0 1 30 0v5"/>
-                                </svg>
-                            </div>
-
-                            <div class="orbit-step-content">
-                                <h3>Create your persona</h3>
-                                <p>Who do you want to be in this universe?</p>
-                            </div>
-
-                        </div>
-
-                        <!-- STEP 2 -->
-
-                        <div class="orbit-panel" data-step-panel="2">
-
-                            <div class="orbit-step-icon">
-                                <svg viewBox="0 0 48 48"
-                                    fill="none" stroke="currentColor"
-                                    stroke-width="1.7"
-                                    aria-hidden="true">
-                                    <circle cx="24" cy="24" r="19"/>
-                                    <path d="m32 15-5 13-12 5 5-13Z"/>
-                                </svg>
-                            </div>
-
-                            <div class="orbit-step-content">
-                                <h3>Find your people</h3>
-                                <p>Explore different personalities and find your match.</p>
-                            </div>
-
-                        </div>
-
-                        <!-- STEP 3 -->
-
-                        <div class="orbit-panel" data-step-panel="3">
-
-                            <div class="orbit-step-icon">
-                                <svg viewBox="0 0 48 48"
-                                    fill="none" stroke="currentColor"
-                                    stroke-width="1.7"
-                                    aria-hidden="true">
-                                    <path d="M43 22c0 10-8 17-19 17
-                                        -4 0-7-1-10-2L5 42l3-12
-                                        C-1 10 15 4 24 4s19 7 19 18Z"/>
-                                    <path d="M15 19h18M15 26h13"/>
-                                </svg>
-                            </div>
-
-                            <div class="orbit-step-content">
-                                <h3>Say hi</h3>
-                                <p>Awkward first texts are totally welcome.</p>
-                            </div>
-
-                        </div>
-
-                        <!-- STEP 4 -->
-
-                        <div class="orbit-panel" data-step-panel="4">
-
-                            <div class="orbit-step-icon">
-                                <svg viewBox="0 0 48 48"
-                                    fill="none" stroke="currentColor"
-                                    stroke-width="1.7"
-                                    aria-hidden="true">
-                                    <path d="M24 3Q29 19 45 24
-                                        Q29 29 24 45Q19 29 3 24
-                                        Q19 19 24 3Z"/>
-                                </svg>
-                            </div>
-
-                            <div class="orbit-step-content">
-                                <h3>See where it goes</h3>
-                                <p>Every conversation is a new possibility.</p>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- Feedback -->
-            <div data-section="feedback"></div>
-        </main>
-
-        <!-- Footer -->
-        <div data-section="footer"></div>
-
-    </div>
-
-    <!-- Dialogs -->
-    <div data-section="dialogs"></div>
-
-    <!-- Scripts -->
-    <script defer src="./scripts/navigation.js"></script>
-    <script defer src="./scripts/dialog.js"></script>
-    <script defer src="./scripts/main.js"></script>
-
+<body class="oh-page" id="home">
+  <a class="oh-skip" href="#main-content">Skip to content</a>
+  <header class="oh-header oh-wrap">
+    <a class="oh-brand" href="index.html" aria-label="ORBIT home"><img src="assets/homepage/wordmark.webp" alt="ORBIT" width="156" height="52"></a>
+    <button type="button" class="oh-menu" id="oh-menu" aria-controls="oh-nav" aria-expanded="false" aria-label="Open navigation"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <nav class="oh-nav" id="oh-nav" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a><a href="patch-notes.html">Patch Notes</a><a href="player-guide.html">Documentation</a>
+    </nav>
+  </header>
+  <main id="main-content">
+    <section class="oh-hero oh-wrap" aria-labelledby="oh-hero-title">
+      <div class="oh-hero-copy">
+        <p class="oh-eyebrow">AI-powered social &amp; dating simulation</p>
+        <h1 id="oh-hero-title">Meet someone new.<br>See where it <em>takes you.</em></h1>
+        <p class="oh-lead">Make friends, find romance, flirt a little, or simply see who you might click with. Explore connections with AI characters, on your own terms.</p>
+        <div class="oh-cta-group"><a class="oh-primary" href="patch-notes.html#latest-release"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Download for Android</span></a><p class="oh-download-meta">Android APK <span class="oh-dot">·</span> <span class="oh-beta">Beta access</span><span data-release-version hidden></span></p><a class="oh-text-link" href="patch-notes.html">See latest patch notes <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      </div>
+      <div class="oh-hero-visual" aria-label="Illustrative character showcase">
+        <div class="oh-orbit-line" aria-hidden="true"></div><span class="oh-orbit-star" aria-hidden="true">✦</span>
+        <div class="oh-card-stage"><div class="oh-hero-card oh-card-left" data-hero-card="left"><img class="" src="assets/homepage/riven.webp" width="700" height="900" alt="Illustrative AI character Riven"  decoding="async"><div class="oh-hero-card-caption"><strong>Riven, 24</strong><span>See what happens</span><div class="oh-swipe-marks" aria-hidden="true"><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span></div></div></div><div class="oh-hero-card oh-card-center" data-hero-card="center"><img class="" src="assets/homepage/kael.webp" width="700" height="900" alt="Illustrative AI character Kael"  decoding="async"><div class="oh-hero-card-caption"><strong>Kael, 25</strong><span>Looking for romance</span><div class="oh-swipe-marks" aria-hidden="true"><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span></div></div></div><div class="oh-hero-card oh-card-right" data-hero-card="right"><img class="" src="assets/homepage/freya.webp" width="700" height="900" alt="Illustrative AI character Freya"  decoding="async"><div class="oh-hero-card-caption"><strong>Freya, 23</strong><span>Meet new friends</span><div class="oh-swipe-marks" aria-hidden="true"><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span></div></div></div></div>
+        <div class="oh-carousel-controls" aria-label="Character previews">
+          <button class="oh-carousel-arrow" type="button" data-hero-prev aria-label="Previous character"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="oh-carousel-dots"><button type="button" data-hero-index="0" aria-label="Show Kael" aria-pressed="true"></button><button type="button" data-hero-index="1" aria-label="Show Freya" aria-pressed="false"></button><button type="button" data-hero-index="2" aria-label="Show Riven" aria-pressed="false"></button><button type="button" data-hero-index="3" aria-label="Show Selene" aria-pressed="false"></button><button type="button" data-hero-index="4" aria-label="Show Adrian" aria-pressed="false"></button><button type="button" data-hero-index="5" aria-label="Show Darren" aria-pressed="false"></button></div>
+          <button class="oh-carousel-arrow" type="button" data-hero-next aria-label="Next character"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="oh-intentions oh-band" aria-labelledby="oh-intentions-title"><div class="oh-wrap oh-section-pad">
+      <div class="oh-section-heading"><h2 id="oh-intentions-title">What brings you here?</h2><p>Not every connection needs to lead to the same place.</p></div>
+      <div class="oh-intent-grid"><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg><h3>Make new friends</h3><p>Meet someone you can laugh with, talk to, and get to know.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><h3>Find romance</h3><p>Experience the excitement of getting closer to someone.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7 0-4-2.9-6.5-4-8-.4 2-1.2 3-2.6 3.5C13 6 10 3 8 2c1 5-3 7-3 13a7 7 0 0 0 7 7Z"/></svg><h3>Just flirt</h3><p>A little teasing, a little chemistry, and no pressure.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg><h3>See what happens</h3><p>No expectations. Just curiosity and a little spontaneity.</p></article></div>
+    </div></section>
+    <section class="oh-characters oh-wrap oh-section-pad" id="characters" aria-labelledby="oh-characters-title">
+      <div class="oh-characters-copy"><p class="oh-eyebrow">Meet the characters</p><h2 id="oh-characters-title">Different people.<br>Different stories.</h2><p>From quiet and thoughtful to bold and unpredictable — discover a world of AI characters with distinct personalities, interests, and intentions.</p><a class="oh-outline" href="#showcase">Explore the experience <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="oh-gallery-wrap"><div class="oh-gallery"><article class="oh-character"><img class="" src="assets/homepage/kael.webp" width="700" height="900" alt="Illustrative AI character Kael" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Kael</h3><div><span>Calm</span><span>Thoughtful</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/freya.webp" width="700" height="900" alt="Illustrative AI character Freya" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Freya</h3><div><span>Curious</span><span>Witty</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/riven.webp" width="700" height="900" alt="Illustrative AI character Riven" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Riven</h3><div><span>Playful</span><span>Warm</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/selene.webp" width="700" height="900" alt="Illustrative AI character Selene" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Selene</h3><div><span>Reserved</span><span>Elegant</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/adrian.webp" width="700" height="900" alt="Illustrative AI character Adrian" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Adrian</h3><div><span>Quiet</span><span>Bold</span></div></div></article></div><p class="oh-fine">Illustrative personas from ORBIT’s character artwork. Profiles may vary in the app.</p></div>
+    </section>
+    <section class="oh-experience oh-band" id="showcase" aria-labelledby="oh-experience-title"><div class="oh-wrap oh-section-pad">
+      <div class="oh-section-heading"><h2 id="oh-experience-title">From strangers to something more.</h2><p>A little curiosity can lead to an unexpected connection.</p></div>
+      <div class="oh-steps" id="how-it-works">
+        <article class="oh-step"><div class="oh-phone"><div class="oh-phone-top"><span>9:41</span><span>••• ▰</span></div><div class="oh-phone-title">Discover</div><div class="oh-phone-subtitle">FOR YOU <span></span></div><div class="oh-phone-profile"><img class="" src="assets/homepage/kael.webp" width="700" height="900" alt="Illustrative AI character Kael" loading="lazy" decoding="async"><div><strong>Kael, 25</strong><small>Looking for romance</small></div></div><div class="oh-phone-actions"><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.4-4.5A9 9 0 1 1 21 11.5Z"/></svg></span></div><div class="oh-phone-nav" aria-hidden="true"><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.4-4.5A9 9 0 1 1 21 11.5Z"/></svg></span><span class="is-active"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 4-4 14 0 18m0-18c4 4 4 14 0 18"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span></div></div><h3><span>1</span> Discover</h3><p>Find someone who catches your interest.</p></article>
+        <div class="oh-step-arrow" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
+        <article class="oh-step"><div class="oh-phone"><div class="oh-phone-top"><span>9:41</span><span>••• ▰</span></div><div class="oh-phone-chat-head"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><img src="assets/homepage/kael.webp" alt="" width="32" height="32" loading="lazy"><span>Kael<small>AI character</small></span></div><div class="oh-conversation"><p class="oh-message">So, what made you swipe right on me?</p><p class="oh-message oh-message-self">Maybe I just thought you were cute.</p><p class="oh-message">Oh? Now you've got my attention.</p></div><div class="oh-compose">Message… <span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></div></div><h3><span>2</span> Connect</h3><p>Start a conversation and get to know them.</p></article>
+        <div class="oh-step-arrow" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
+        <article class="oh-step"><div class="oh-phone"><div class="oh-phone-top"><span>9:41</span><span>••• ▰</span></div><div class="oh-phone-title">World</div><div class="oh-phone-subtitle">CHOOSE A DATE SPOT <span></span></div><div class="oh-phone-map"><img src="assets/homepage/world.webp" alt="ORBIT's illustrated city map" width="650" height="867" loading="lazy"><span class="oh-map-label oh-map-park">Park</span><span class="oh-map-label oh-map-cafe">Cafe</span><span class="oh-map-label oh-map-cinema">Cinema</span></div><div class="oh-phone-location"><strong>Cafe</strong><small>A little time together.</small></div><div class="oh-phone-nav" aria-hidden="true"><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.4-4.5A9 9 0 1 1 21 11.5Z"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><span class="is-active"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 4-4 14 0 18m0-18c4 4 4 14 0 18"/></svg></span><span class=""><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span></div></div><h3><span>3</span> Grow closer</h3><p>Explore new ways to spend time together.</p><small class="oh-development">World dating · in development</small></article>
+      </div><p class="oh-fine oh-center">Illustrative app previews, not live conversations or final gameplay.</p>
+    </div></section>
+    <section class="oh-latest oh-wrap" aria-labelledby="oh-release-title">
+      <div class="oh-release-art" aria-hidden="true"><img src="assets/homepage/world.webp" alt="" loading="lazy"></div>
+      <div class="oh-release-copy"><p class="oh-eyebrow" id="oh-release-label">Latest from ORBIT</p><h2 id="oh-release-title">Explore what's new</h2><p id="oh-release-summary">Read release notes, improvements, and updates from ORBIT.</p></div>
+      <a class="oh-outline" href="patch-notes.html">View patch notes <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    </section>
+    <section class="oh-closing oh-wrap" aria-labelledby="oh-closing-title"><div class="oh-closing-orbit" aria-hidden="true"></div><h2 id="oh-closing-title">Every connection <em>begins somewhere.</em></h2><p>Somewhere in the universe, someone is waiting for you.</p><div class="oh-cta-group"><a class="oh-primary" href="patch-notes.html#latest-release"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Download for Android</span></a><p class="oh-download-meta">Android APK <span class="oh-dot">·</span> <span class="oh-beta">Beta access</span><span data-release-version hidden></span></p></div></section>
+  </main>
+  <footer class="oh-footer oh-wrap" id="footer"><div class="oh-footer-main"><a class="oh-brand" href="index.html" aria-label="ORBIT home"><img src="assets/homepage/wordmark.webp" alt="ORBIT" width="126" height="42"></a><div class="oh-footer-links"><a href="patch-notes.html">Patch Notes</a><a href="player-guide.html">Player Guide</a><a href="developer-guide.html">Developer Docs</a><a id="feedback" href="https://forms.gle/19kQpzvc7CSuLWqX6" target="_blank" rel="noopener noreferrer">Feedback &amp; Support</a></div></div><div class="oh-footer-bottom"><p>© 2026 ORBIT. All rights reserved.</p><p>See you in another orbit. ✦</p></div><p class="oh-disclaimer">ORBIT is a fictional AI relationship simulation, not a service for meeting real people.</p></footer>
 </body>
 </html>
