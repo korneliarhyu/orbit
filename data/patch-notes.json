@@ -1,0 +1,64 @@
+[
+  {
+    "id": "beta-02",
+    "date": "2026-12-28",
+    "dateLabel": "Release preview · December 28, 2026",
+    "category": "major",
+    "status": "preview",
+    "version": "1.1.0",
+    "thumbnailLabel": "Beta 02",
+    "title": "Beta 02 — The Connection Update",
+    "summary": "New characters, a refreshed Discovery experience, and more ways to personalize your orbit.",
+    "intro": [
+      "Hello, Orbiter!",
+      "This is a preview of the upcoming Beta 02 update. Release availability and final scope are subject to verification."
+    ],
+    "sections": [
+      {
+        "title": "New features",
+        "items": [
+          "Female NPC roster and character writing styles.",
+          "English and Bahasa Indonesia language preferences.",
+          "World map with selectable date destinations."
+        ]
+      },
+      {
+        "title": "Improvements",
+        "items": [
+          "Discovery gender preferences: Men, Women, or Everyone.",
+          "More consistent headers across Chats, Discover, World and Profile.",
+          "Clearer Origin Sector guidance during registration."
+        ]
+      },
+      {
+        "title": "Under verification",
+        "items": [
+          "Appointment scheduling and NPC availability checks.",
+          "In-app update detection, APK download and installation.",
+          "Release-build connectivity and remaining localization coverage."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "beta-0833",
+    "date": null,
+    "dateLabel": "December 6 · Previous release",
+    "category": "major",
+    "version": "0.8.3.3-BETA",
+    "thumbnailLabel": "Android beta",
+    "title": "ORBIT v0.8.3.3-Beta",
+    "summary": "An earlier Android beta update focused on styling fixes.",
+    "intro": [
+      "The previous GitHub release notes identify styling fixes as the focus of this update."
+    ],
+    "sections": [
+      {
+        "title": "Improvements",
+        "items": [
+          "Styling fixes."
+        ]
+      }
+    ]
+  }
+]

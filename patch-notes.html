@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19131e">
+  <meta name="description" content="Explore ORBIT's latest updates, improvements and fixes.">
+  <title>Patch Notes — ORBIT</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/patch-notes.css">
+  <script defer src="scripts/patch-notes.js"></script>
+</head>
+<body class="pn-page">
+  <div class="site">
+    <header class="header wrap">
+  <a class="logo" href="index.html" aria-label="ORBIT home">
+    <img src="assets/orbit_wordmark.png" alt="ORBIT" width="126" height="40">
+  </a>
+  <button class="menu-toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link active" aria-current="page" href="patch-notes.html">Patch Notes</a>
+    <a class="nav-link" href="player-guide.html">Documentation</a>
+  </nav>
+</header>
+    <main id="main-content" class="wrap pn-main">
+      <div class="pn-heading">
+        <h1>Patch Notes</h1>
+        <p>Latest updates, improvements, and fixes from ORBIT.</p>
+      </div>
+      <div class="pn-filters" role="group" aria-label="Filter updates">
+        <button type="button" data-filter="all" aria-pressed="true">All Updates</button>
+        <button type="button" data-filter="major" aria-pressed="false">Major Updates</button>
+        <button type="button" data-filter="hotfix" aria-pressed="false">Hotfixes</button>
+        <button type="button" data-filter="dev" aria-pressed="false">Dev Notes</button>
+      </div>
+      <p class="pn-status" id="pn-status" role="status" aria-live="polite">Loading updates…</p>
+      <div id="pn-feed"></div>
+      <noscript><p>Enable JavaScript to browse patch notes.</p></noscript>
+    </main>
+    <footer class="wrap pn-footer">
+      <span>© 2026 ORBIT. All rights reserved.</span>
+      <span>See you in another orbit. ✦</span>
+    </footer>
+  </div>
+  <dialog id="pn-dialog" class="pn-dialog" aria-labelledby="pn-detail-title">
+    <div class="pn-dialog-inner">
+      <button class="pn-close" type="button" aria-label="Close patch note" autofocus>×</button>
+      <header class="pn-detail-header">
+        <span class="pn-tag" id="pn-detail-category"></span>
+        <h2 id="pn-detail-title"></h2>
+        <p class="pn-meta" id="pn-detail-meta"></p>
+      </header>
+      <div id="pn-detail-body" class="pn-detail-body"></div>
+      <div class="pn-detail-footer">
+        <button type="button" class="pn-secondary" id="pn-copy">Copy link</button>
+        <button type="button" class="pn-secondary" id="pn-back">Back to patch notes</button>
+        <span role="status" id="pn-copy-status"></span>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
