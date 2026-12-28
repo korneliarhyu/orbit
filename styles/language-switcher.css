@@ -1,0 +1,135 @@
+.language-switcher {
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding-left: 20px;
+  border-left: 1px solid #826d89;
+}
+
+.language-switcher__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #e1d6e4;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.language-switcher__toggle:hover,
+.language-switcher__option:hover {
+  color: #dfa2ef;
+  background: #ffffff0a;
+}
+
+.language-switcher__toggle svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.language-switcher__toggle .language-switcher__chevron {
+  width: 13px;
+  height: 13px;
+  color: #b9a6c2;
+  transition: transform .15s ease;
+}
+
+.language-switcher.is-open .language-switcher__chevron {
+  transform: rotate(180deg);
+}
+
+.language-switcher__code {
+  min-width: 19px;
+  color: #faf4fc;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.language-switcher__menu {
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid #54435e;
+  border-radius: 10px;
+  background: #251e2d;
+  box-shadow: 0 12px 28px #0007;
+}
+
+.language-switcher__menu[hidden] {
+  display: none;
+}
+
+.language-switcher__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #e1d6e4;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.language-switcher__option[aria-checked="true"] {
+  color: #dfa2ef;
+  background: #dfa2ef14;
+}
+
+.language-switcher__check {
+  width: 16px;
+  color: #dfa2ef;
+  text-align: center;
+}
+
+.language-switcher__option[aria-checked="false"] .language-switcher__check {
+  visibility: hidden;
+}
+
+.language-switcher :focus-visible {
+  outline: 2px solid #dfa2ef;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .oh-nav .language-switcher {
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 9px 8px 0;
+    border: 0;
+    border-top: 1px solid var(--oh-line);
+  }
+
+  .oh-nav .language-switcher__toggle {
+    padding: 8px 10px;
+  }
+
+  .oh-nav .language-switcher__menu {
+    position: static;
+    width: 100%;
+    margin-top: 4px;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-switcher__toggle .language-switcher__chevron {
+    transition: none;
+  }
+}

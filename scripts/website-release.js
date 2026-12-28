@@ -1,6 +1,7 @@
 /* Public metadata only. No Firebase credentials or SDK needed. */
 (() => {
   'use strict';
+  const t = value => window.orbitI18n.t(value);
   const manifest = new URL('https://orbit-9cd6b-releases.web.app/release.json');
   const byId = id => document.getElementById(id);
   const root = byId('latest-release');
@@ -35,8 +36,8 @@
       });
       if (!response.ok) throw new Error('Release unavailable');
       const m = parse(await response.json());
-      name.textContent = m.releaseName;
-      meta.textContent = `Version ${m.version} (${m.build}) · Android APK · ${(m.apkBytes / 1048576).toFixed(1)} MiB`;
+      name.textContent = t(m.releaseName);
+      meta.textContent = `${t('Version')} ${m.version} (${m.build}) · ${t('Android APK')} · ${(m.apkBytes / 1048576).toFixed(1)} MiB`;
       download.href = new URL(m.apkPath, manifest).href;
       download.hidden = false;
       status.textContent = '';
@@ -44,9 +45,9 @@
     } catch (_) {
       download.removeAttribute('href');
       download.hidden = true;
-      name.textContent = 'ORBIT for Android';
-      meta.textContent = 'Android APK';
-      status.textContent = 'Latest release is temporarily unavailable.';
+      name.textContent = t('ORBIT for Android');
+      meta.textContent = t('Android APK');
+      status.textContent = t('Latest release is temporarily unavailable.');
       retry.hidden = false;
     } finally {
       clearTimeout(timeout);
@@ -54,6 +55,7 @@
     }
   }
   retry.addEventListener('click', refresh);
+  document.addEventListener('orbit:languagechange', refresh);
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);

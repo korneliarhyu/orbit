@@ -7,18 +7,18 @@
   <meta name="description" content="Meet someone new, explore different personalities, and discover where your connections might take you. ORBIT is an AI-powered social and dating simulation for Android.">
   <title>ORBIT — Meet someone new</title>
   <link rel="stylesheet" href="styles/homepage-v2.css">
+  <link rel="stylesheet" href="styles/header.css?v=0.3">
+  <link rel="stylesheet" href="styles/language-switcher.css">
+  <script defer src="scripts/navigation.js?v=0.3"></script>
+  <script defer src="data/locales.js"></script>
+  <script defer src="scripts/i18n.js"></script>
   <script defer src="scripts/homepage-v2.js"></script>
 </head>
 <body class="oh-page" id="home">
   <a class="oh-skip" href="#main-content">Skip to content</a>
-  <header class="oh-header oh-wrap">
-    <a class="oh-brand" href="index.html" aria-label="ORBIT home"><img src="assets/homepage/wordmark.webp" alt="ORBIT" width="156" height="52"></a>
-    <button type="button" class="oh-menu" id="oh-menu" aria-controls="oh-nav" aria-expanded="false" aria-label="Open navigation"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <nav class="oh-nav" id="oh-nav" aria-label="Main navigation">
-      <a href="index.html" aria-current="page">Home</a><a href="patch-notes.html">Patch Notes</a><a href="player-guide.html">Documentation</a>
-    </nav>
-  </header>
+  <orbit-navigation active="home"></orbit-navigation>
   <main id="main-content">
+    <div class="oh-opening">
     <section class="oh-hero oh-wrap oh-hero-minimal" aria-labelledby="oh-hero-title">
       <div class="oh-hero-copy">
         <p class="oh-eyebrow">AI-powered social &amp; dating simulation</p>
@@ -35,6 +35,7 @@
       <div class="oh-section-heading"><h2 id="oh-intentions-title">What brings you here?</h2><p>Not every connection needs to lead to the same place.</p></div>
       <div class="oh-intent-grid"><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg><h3>Make new friends</h3><p>Meet someone you can laugh with, talk to, and get to know.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><h3>Find romance</h3><p>Experience the excitement of getting closer to someone.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7 0-4-2.9-6.5-4-8-.4 2-1.2 3-2.6 3.5C13 6 10 3 8 2c1 5-3 7-3 13a7 7 0 0 0 7 7Z"/></svg><h3>Just flirt</h3><p>A little teasing, a little chemistry, and no pressure.</p></article><article class="oh-intent"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg><h3>See what happens</h3><p>No expectations. Just curiosity and a little spontaneity.</p></article></div>
     </div></section>
+    </div>
     <section class="oh-characters oh-wrap oh-section-pad" id="characters" aria-labelledby="oh-characters-title">
       <div class="oh-characters-copy"><p class="oh-eyebrow">Meet the characters</p><h2 id="oh-characters-title">Different people.<br>Different stories.</h2><p>From quiet and thoughtful to bold and unpredictable — discover a world of AI characters with distinct personalities, interests, and intentions.</p><a class="oh-outline" href="#showcase">Explore the experience <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
       <div class="oh-gallery-wrap"><div class="oh-gallery"><article class="oh-character"><img class="" src="assets/homepage/kael.webp" width="700" height="900" alt="Illustrative AI character Kael" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Kael</h3><div><span>Calm</span><span>Thoughtful</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/freya.webp" width="700" height="900" alt="Illustrative AI character Freya" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Freya</h3><div><span>Curious</span><span>Witty</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/riven.webp" width="700" height="900" alt="Illustrative AI character Riven" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Riven</h3><div><span>Playful</span><span>Warm</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/selene.webp" width="700" height="900" alt="Illustrative AI character Selene" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Selene</h3><div><span>Reserved</span><span>Elegant</span></div></div></article><article class="oh-character"><img class="" src="assets/homepage/adrian.webp" width="700" height="900" alt="Illustrative AI character Adrian" loading="lazy" decoding="async"><div class="oh-character-caption"><h3>Adrian</h3><div><span>Quiet</span><span>Bold</span></div></div></article></div><p class="oh-fine">Illustrative personas from ORBIT’s character artwork. Profiles may vary in the app.</p></div>

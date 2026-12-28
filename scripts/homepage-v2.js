@@ -3,17 +3,7 @@
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const menu = $('#oh-menu');
-  const nav = $('#oh-nav');
-  const setMenu = open => {
-    nav.classList.toggle('is-open', open);
-    menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  };
-  menu.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
-  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('click', e => { if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menu.focus(); } });
+  const t = value => window.orbitI18n.t(value);
   // Same manifest contract used by the existing Patch Notes download panel.
   const releaseUrl = 'https://orbit-9cd6b-releases.web.app/release.json';
   const title = $('#oh-release-title');
@@ -50,21 +40,24 @@
       if (m) lastRelease=m;
       if (m || lastRelease) {
         const r=m||lastRelease;
-        label.textContent=m?'Latest release':'Last checked release';
-        title.textContent=r.releaseName;
+        label.textContent=t(m?'Latest release':'Last checked release');
+        title.textContent=t(r.releaseName);
         const note=notes.find(n=>n && n.version===r.version && text(n.summary,500));
-        summary.textContent=note?note.summary:'Discover the latest updates, improvements and fixes from ORBIT.';
+        summary.textContent=note?t(note.summary):t('Discover the latest updates, improvements and fixes from ORBIT.');
         versionNodes.forEach(node => {node.textContent=`· v${r.version} (${(r.apkBytes/1048576).toFixed(1)} MiB)`;node.hidden=false;});
       } else {
         const candidates=notes.filter(n=>n && text(n.title,160) && text(n.summary,500) && typeof n.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date));
         candidates.sort((a,b)=>b.date.localeCompare(a.date));
         const note=candidates[0];
-        if (note) {label.textContent=note.status==='preview'?'Release preview':'From the patch notes'; title.textContent=note.title; summary.textContent=note.summary;}
+        if (note) {label.textContent=t(note.status==='preview'?'Release preview':'From the patch notes'); title.textContent=t(note.title); summary.textContent=t(note.summary);}
         versionNodes.forEach(node=>{node.hidden=true;});
       }
     } finally {running=false;}
   }
   refresh();
+  document.addEventListener('orbit:languagechange', () => {
+    refresh();
+  });
   window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh();});
   window.setInterval(()=>{if(!document.hidden) refresh();},60000);
