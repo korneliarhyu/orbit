@@ -12,3 +12,39 @@
 /* Keep the side-card labels readable outside the overlapping center card. */
 .oh-card-right .oh-hero-card-caption{text-align:right;align-items:flex-end;padding-left:25%}
 .oh-card-left .oh-hero-card-caption{padding-right:25%}
+
+/* Minimal homepage hero: text only, no competing CTA or carousel. */
+.oh-page .oh-hero-minimal {
+  display: block;
+  min-height: 0;
+  padding-block: 78px 52px;
+  text-align: center;
+}
+.oh-hero-minimal .oh-hero-copy {
+  max-width: 820px;
+  margin-inline: auto;
+}
+.oh-hero-minimal h1 {
+  font-size: clamp(38px, 5vw, 66px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  margin: 17px 0 20px;
+}
+.oh-hero-minimal .oh-lead {
+  max-width: 620px;
+  margin-inline: auto;
+  font-size: 17px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+/* The existing release banner now follows the hero. */
+.oh-hero-minimal + .oh-latest {
+  margin-top: 0;
+  margin-bottom: 42px;
+}
+@media (max-width: 760px) {
+  .oh-page .oh-hero-minimal { padding-block: 48px 32px; }
+  .oh-hero-minimal h1 { font-size: clamp(32px, 7.5vw, 48px); margin: 14px 0 16px; }
+  .oh-hero-minimal .oh-lead { font-size: 15px; }
+  .oh-hero-minimal + .oh-latest { margin-bottom: 28px; }
+}

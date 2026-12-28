@@ -14,32 +14,6 @@
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('click', e => { if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menu.focus(); } });
-  const characters = [
-    ['Kael',25,'kael','Looking for romance'], ['Freya',23,'freya','Meet new friends'],
-    ['Riven',24,'riven','See what happens'], ['Selene',24,'selene','Meet new friends'],
-    ['Adrian',26,'adrian','Something casual'], ['Darren',26,'darren','Something casual']
-  ];
-  let active = 0;
-  const count = characters.length;
-  function render(index) {
-    active = (index + count) % count;
-    const slots = {left:(active-1+count)%count,center:active,right:(active+1)%count};
-    for (const [slot, i] of Object.entries(slots)) {
-      const [name,age,file,intent] = characters[i];
-      const card = $(`[data-hero-card="${slot}"]`);
-      const image = $('img', card);
-      image.src = `assets/homepage/${file}.webp`;
-      image.alt = `Illustrative AI character ${name}`;
-      $('.oh-hero-card-caption strong',card).textContent = `${name}, ${age}`;
-      $('.oh-hero-card-caption > span',card).textContent = intent;
-    }
-    $$('[data-hero-index]').forEach((button,i) => button.setAttribute('aria-pressed',String(i===active)));
-  }
-  $('[data-hero-prev]').addEventListener('click', () => render(active-1));
-  $('[data-hero-next]').addEventListener('click', () => render(active+1));
-  $$('[data-hero-index]').forEach(button => button.addEventListener('click', () => render(Number(button.dataset.heroIndex))));
-  render(0);
-
   // Same manifest contract used by the existing Patch Notes download panel.
   const releaseUrl = 'https://orbit-9cd6b-releases.web.app/release.json';
   const title = $('#oh-release-title');

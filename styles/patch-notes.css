@@ -65,3 +65,51 @@
 .pn-release [hidden] { display: none !important; }
 .pn-release-download:focus-visible, .pn-release button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 680px) { .pn-release { flex-direction: column; align-items: stretch; padding: 18px; gap: 16px; } .pn-release-download { width: 100%; } }
+
+/* Compact outline CTA, matching the homepage release banner. */
+.pn-page .pn-release {
+  border-radius: 15px;
+}
+.pn-page .pn-release-actions {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.pn-page .pn-release-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  min-height: 46px;
+  padding: 10px 18px;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid #96759e;
+  border-radius: 10px;
+  font: 600 14px/1.4 var(--sans);
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* The site-wide SVG style must not enlarge this icon. */
+.pn-page .pn-release-download svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  flex: 0 0 18px;
+}
+.pn-page .pn-release-download:hover {
+  background: rgba(223, 162, 239, .08);
+  border-color: var(--accent);
+  opacity: 1;
+}
+@media (max-width: 680px) {
+  .pn-page .pn-release-download { width: 100%; }
+}
+@media (max-width: 350px) {
+  .pn-page .pn-release-download { white-space: normal; }
+}
