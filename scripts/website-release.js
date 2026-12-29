@@ -14,7 +14,7 @@
   let running = false, release = null, failed = false;
   function render() {
     name.textContent = t(release ? release.releaseName : 'ORBIT for Android');
-    meta.textContent = release ? `${t('Version')} ${release.version} (${release.build}) · ${t('Android APK')} · ${(release.apkBytes / 1048576).toFixed(1)} MiB` : t('Android APK');
+    meta.textContent = release ? `${window.orbitI18n.formatVersion(release.version)} · ${t('Android APK')} · ${(release.apkBytes / 1048576).toFixed(1)} MiB` : t('Android APK');
     if (release) download.href = new URL(release.apkPath, manifest).href;
     else download.removeAttribute('href');
     download.hidden = !release;

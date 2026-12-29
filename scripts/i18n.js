@@ -139,6 +139,11 @@
   document.querySelectorAll('[data-language-switcher]').forEach(initSwitcher);
   window.orbitI18n = {
     t: translate,
+    formatVersion(version) {
+      if (version === '0.2.0') return 'v2-Beta';
+      if (version === '0.8.3.3-BETA') return 'v1-Beta';
+      return 'v' + version;
+    },
     getLocale: () => locale,
     setLanguage
   };

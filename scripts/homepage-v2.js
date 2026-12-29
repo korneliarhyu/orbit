@@ -49,7 +49,7 @@
       summary.textContent = t(note ? note.summary : 'Read release notes, improvements, and updates from ORBIT.');
     }
     versionNodes.forEach(node => {
-      node.textContent = release ? `· v${release.version} (${(release.apkBytes / 1048576).toFixed(1)} MiB)` : '';
+      node.textContent = release ? `· ${window.orbitI18n.formatVersion(release.version)} (${(release.apkBytes / 1048576).toFixed(1)} MiB)` : '';
       node.hidden = !release;
     });
   }

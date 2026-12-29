@@ -1,41 +1,40 @@
 [
   {
     "id": "beta-02",
-    "date": "2026-12-28",
-    "dateLabel": "Release preview · December 28, 2026",
+    "date": "2026-12-29",
     "category": "major",
-    "status": "preview",
-    "version": "1.1.0",
+    "version": "0.2.0",
     "thumbnailLabel": "Beta 02",
     "title": "Beta 02 — The Connection Update",
-    "summary": "New characters, a refreshed Discovery experience, and more ways to personalize your orbit.",
+    "summary": "Send a Like, a Wave, or a first message in Discover. Explore seven places on the World map and personalize your profile.",
     "intro": [
-      "Hello, Orbiter!",
-      "This is a preview of the upcoming Beta 02 update. Release availability and final scope are subject to verification."
+      "A Wave is a friendly hello. If you’re interested in someone romantically, send a Like. You’ll match when you both Like each other."
     ],
     "sections": [
       {
-        "title": "New features",
+        "title": "Discover",
         "items": [
-          "Female NPC roster and character writing styles.",
-          "English and Bahasa Indonesia language preferences.",
-          "World map with selectable date destinations."
+          "Tap Chat to write your own opening message before you send it.",
+          "A reply to a Wave or message can start a conversation without a romantic match."
+        ]
+      },
+      {
+        "title": "Profile",
+        "items": [
+          "Your fictional birthday now sets your zodiac sign and shows a short description of its traits.",
+          "Choose which lifestyle details to show on your profile, keep private for matching, or leave out."
+        ]
+      },
+      {
+        "title": "World",
+        "items": [
+          "Zoom in and tap a marker to explore seven date spots, from the café and cinema to the museum."
         ]
       },
       {
         "title": "Improvements",
         "items": [
-          "Discovery gender preferences: Men, Women, or Everyone.",
-          "More consistent headers across Chats, Discover, World and Profile.",
-          "Clearer Origin Sector guidance during registration."
-        ]
-      },
-      {
-        "title": "Under verification",
-        "items": [
-          "Appointment scheduling and NPC availability checks.",
-          "In-app update detection, APK download and installation.",
-          "Release-build connectivity and remaining localization coverage."
+          "Improved sign-in and registration on Android."
         ]
       }
     ]
@@ -46,12 +45,9 @@
     "dateLabel": "December 6 · Previous release",
     "category": "major",
     "version": "0.8.3.3-BETA",
-    "thumbnailLabel": "Android beta",
-    "title": "ORBIT v0.8.3.3-Beta",
-    "summary": "An earlier Android beta update focused on styling fixes.",
-    "intro": [
-      "The previous GitHub release notes identify styling fixes as the focus of this update."
-    ],
+    "thumbnailLabel": "Beta 01",
+    "title": "Beta 01 — Styling fixes",
+    "summary": "Visual fixes for the first Android beta.",
     "sections": [
       {
         "title": "Improvements",

@@ -54,7 +54,7 @@
     const meta = el("span","pn-card-meta");
     const tag = el("span","pn-tag",category(note));
     tag.dataset.preview = String(note.status === "preview");
-    meta.append(tag,el("span","pn-version","v"+note.version));
+    meta.append(tag,el("span","pn-version",window.orbitI18n.formatVersion(note.version)));
     copy.append(meta,el("span","pn-card-title",t(note.title)),el("span","pn-summary",t(note.summary)));
     const arrow = el("span","pn-chevron","›");
     arrow.setAttribute("aria-hidden","true");
@@ -94,7 +94,7 @@
     $("#pn-detail-category").textContent = category(note);
     $("#pn-detail-category").dataset.preview = String(note.status === "preview");
     $("#pn-detail-title").textContent = t(note.title);
-    $("#pn-detail-meta").textContent = "v"+note.version+"  ·  "+dateLabel(note);
+    $("#pn-detail-meta").textContent = window.orbitI18n.formatVersion(note.version)+"  ·  "+dateLabel(note);
     $("#pn-copy-status").textContent = "";
     const body = $("#pn-detail-body");
     body.replaceChildren();
