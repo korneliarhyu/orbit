@@ -5,7 +5,7 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const t = value => window.orbitI18n.t(value);
   // Same manifest contract used by the existing Patch Notes download panel.
-  const releaseUrl = 'https://orbit-9cd6b-releases.web.app/release.json';
+  const releaseUrl = 'https://orbit-9cd6b.web.app/release.json';
   const title = $('#oh-release-title');
   const label = $('#oh-release-label');
   const summary = $('#oh-release-summary');

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const t = value => window.orbitI18n.t(value);
-  const manifest = new URL('https://orbit-9cd6b-releases.web.app/release.json');
+  const manifest = new URL('https://orbit-9cd6b.web.app/release.json');
   const byId = id => document.getElementById(id);
   const root = byId('latest-release');
   if (!root) return;
